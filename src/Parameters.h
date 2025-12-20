@@ -9,12 +9,13 @@
 
 namespace Swarm
 {
+	static constexpr unsigned NUM_ENTITIES = 1000;
 	static constexpr unsigned FRAME_RATE = 120;
-	static constexpr unsigned SCREEN_WIDTH = 1800;
-	static constexpr unsigned SCREEN_HEIGHT = 1000;
+	static constexpr unsigned SCREEN_WIDTH = 2200;
+	static constexpr unsigned SCREEN_HEIGHT = 1600;
 	static constexpr Vector2 CENTER_POSITION = { SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f };
+	static constexpr bool CENTRAL_GREY_HOLE = true;
 
-	static constexpr unsigned NUM_UNITS = 1000;
 	static constexpr float UNIT_RADIUS = 5.0f;
 	static constexpr unsigned UNIT_COLLISION_ITERATIONS = 4;
 	static constexpr StartPositionMode UNIT_START_POSITION_MODE = StartPositionMode::Random;
@@ -32,7 +33,9 @@ namespace Swarm
 		{ 200, 200, 200, 255 },
 	};
 	
-	//todo: Add an IS_UNIT and static assert loop for invariants
+	static constexpr bool  COLLIDABLE[NUM_ENTITIES] = { true, true, true, false };
+
+	/// @warning All colliables must have UNIT_RADIUS
 	static constexpr float RADIUS[NUM_ENTITIES] = { UNIT_RADIUS, UNIT_RADIUS, UNIT_RADIUS, 10.0f };
 
 	static constexpr float AURA_RADIUS[NUM_ENTITIES] = { 30.0f, 20.0f, 0.0f, 20.0f };

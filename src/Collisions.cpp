@@ -5,7 +5,8 @@
 #include <array>
 #include <cmath>
 
-static constexpr int float_to_grid_scale(float v) {
+static constexpr int float_to_grid_scale(float v)
+{
     return (v >= 0.0f) ? (int)(v * Swarm::COLLISION_GRID_SCALE + 0.5f) : (int)(v * Swarm::COLLISION_GRID_SCALE - 0.5f);
 }
 
@@ -91,15 +92,19 @@ void collide_unit_pair(Vector2* pos, Vector2* vel, int a_idx, int b_idx)
     vel[b_idx].y += normal_y * impulse;
 }
 
-void resolve_unit_collisions(Units& units)
+void resolve_unit_collisions(Entities& units)
 {
     static std::array<int, CELL_COUNT> head;
-    static std::array<int, Swarm::NUM_UNITS>  next;
+    static std::array<int, Swarm::NUM_ENTITIES>  next;
 
     head.fill(-1);
 
-    for (int i = 0; i < Swarm::NUM_UNITS; ++i)
+    for (int i = 0; i < Swarm::NUM_ENTITIES; ++i)
     {
+        if (!Swarm::COLLIDABLE[idx(units.entity_types[i])])
+        {
+            continue;
+        }
         int cell = get_cell_index(units.positions[i]);
         next[i] = head[cell];
         head[cell] = i;

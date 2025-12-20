@@ -23,30 +23,20 @@ namespace rl
 
 } // namespace rl
 
-void render_units(Units& units)
+void render_entities(Entities& entities)
 {
-	for (size_t i = 0; i < Swarm::NUM_UNITS; ++i)
+	for (size_t i = 0; i < Swarm::NUM_ENTITIES; ++i)
 	{
-		const Entity entity_type = units.entity_types[i];
+		const uint8_t entity_index = idx(entities.entity_types[i]);
 
-		DrawCircleV(
-			units.positions[i],
-			Swarm::RADIUS[idx(entity_type)],
-			Swarm::COLOR[idx(entity_type)]);
+		DrawCircleV(entities.positions[i], Swarm::RADIUS[entity_index], Swarm::COLOR[entity_index]);
 
-		DrawCircleV(
-			units.positions[i],
-			Swarm::AURA_RADIUS[idx(entity_type)],
-			Fade(Swarm::COLOR[idx(entity_type)], Swarm::AURA_FADE[idx(entity_type)]));
+		const float aura_radius = Swarm::AURA_RADIUS[entity_index];
+		if (aura_radius != 0.f)
+		{
+			DrawCircleV(entities.positions[i], aura_radius, Fade(Swarm::COLOR[entity_index], Swarm::AURA_FADE[entity_index]));
+		}
 	}
-}
-
-void render_static_attractors()
-{
-	DrawCircleV(
-		Swarm::CENTER_POSITION,
-		Swarm::RADIUS[idx(Entity::GreyHole)],
-		Fade(Swarm::COLOR[idx(Entity::GreyHole)], Swarm::AURA_FADE[idx(Entity::GreyHole)]));
 }
 
 #endif // RENDERING_H

@@ -25,7 +25,7 @@ set(HEADER_FILES
   "src/Rendering.h"
   "src/Kinematics.h"
   "src/Collisions.h"
-  "src/Unit.h"
+  "src/Entities.h"
 )
 set_source_files_properties(${HEADER_FILES} PROPERTIES HEADER_FILE_ONLY TRUE)
 

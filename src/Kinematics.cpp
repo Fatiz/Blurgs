@@ -26,20 +26,11 @@ void apply_attractor(
     }
 }
 
-void resolve_attraction(Units& units, float time_delta)
+void resolve_attraction(Entities& units, float time_delta)
 {
-    for (std::size_t i = 0; i < Swarm::NUM_UNITS; ++i)
+    for (std::size_t i = 0; i < Swarm::NUM_ENTITIES; ++i)
     {
-		apply_attractor(
-            units.velocities[i],
-            units.positions[i],
-            Swarm::CENTER_POSITION,
-            Swarm::ATTRACTION[idx(units.entity_types[i])][idx(Entity::GreyHole)],
-			Swarm::MAX_ATTRACTION_DISTANCE[idx(Entity::GreyHole)],
-            time_delta
-        );
-
-		for (std::size_t j = 0; j < Swarm::NUM_UNITS; ++j)
+		for (std::size_t j = 0; j < Swarm::NUM_ENTITIES; ++j)
         {
             if (i != j)
             {
@@ -56,11 +47,11 @@ void resolve_attraction(Units& units, float time_delta)
 	}
 }
 
-void update_positions(Units& units, float time_delta)
+void update_positions(Entities& units, float time_delta)
 {
 	resolve_attraction(units, time_delta);
 
-    for (std::size_t i = 0; i < Swarm::NUM_UNITS; ++i)
+    for (std::size_t i = 0; i < Swarm::NUM_ENTITIES; ++i)
     {
         units.positions[i] += Vector2Scale(units.velocities[i], time_delta);
 
