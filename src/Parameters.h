@@ -42,11 +42,11 @@ namespace Swarm
 	static constexpr float AURA_FADE[NUM_ENTITIES] = { 0.1f, 0.1f, 0.0f, 0.4f };
 
 	static constexpr float ATTRACTION[NUM_ENTITIES][NUM_ENTITIES] = {
-		//                          Blurg     Zurg   Unit Attractor   Static Attractor
+		//                          Blurg     Zurg   Unit Attractor   Grey Hole
 		/* Blurg            */    { 1e5f,     0.f,   -100.f,          0.f             },
 		/* Zurg             */    { -100.f,   1e4f,  1e5f,            1e6f            },
 		/* Unit Attractor   */    { 1000.f,   0.f,   1e5f,            1e6f            },
-		/* Static Attractor */    { 0.f,      0.f,   0.f,             0.f             },
+		/* Grey Hole        */    { 0.f,      0.f,   0.f,             0.f             },
 	};
 
 	static constexpr float MAX_ATTRACTION_DISTANCE[NUM_ENTITIES] = { 100.f, 100.f, 1000.f, std::numeric_limits<float>::max() };
