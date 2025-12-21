@@ -9,7 +9,7 @@
 
 namespace Param
 {
-	static constexpr unsigned NUM_ENTITIES = 1425;
+	static constexpr unsigned NUM_ENTITIES = 5000;
 	static constexpr unsigned FRAME_RATE = 120;
 	static constexpr unsigned SCREEN_WIDTH = 2200;
 	static constexpr unsigned SCREEN_HEIGHT = 1600;
