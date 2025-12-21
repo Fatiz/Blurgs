@@ -27,10 +27,10 @@ static_assert(NUM_CELLS_X > 0 && NUM_CELLS_Y > 0, "Grid dimensions must be posit
 static_assert(CELL_COUNT > 0, "Cell count must be positive.");
 
 
-int get_cell_index(const Vector2& position)
+int get_cell_index(float x_pos, float y_pos)
 {
-    int X_GS = float_to_grid_scale(position.x);
-    int Y_GS = float_to_grid_scale(position.y);
+    int X_GS = float_to_grid_scale(x_pos);
+    int Y_GS = float_to_grid_scale(y_pos);
 
     int x_cell = X_GS / CELL_SIZE_GS;
     int y_cell = Y_GS / CELL_SIZE_GS;
@@ -41,10 +41,11 @@ int get_cell_index(const Vector2& position)
     return x_cell + y_cell * NUM_CELLS_X;
 }
 
-void collide_unit_pair(Vector2* pos, Vector2* vel, int a_idx, int b_idx)
+void collide_unit_pair(float* x_pos, float* y_pos, float* x_vel, float* y_vel, int a_idx, int b_idx)
 {
-	float dx = pos[b_idx].x - pos[a_idx].x;
-	float dy = pos[b_idx].y - pos[a_idx].y;
+	float dx = x_pos[b_idx] - x_pos[a_idx];
+	float dy = y_pos[b_idx] - y_pos[a_idx];
+
 	float square_distance = dx * dx + dy * dy;
 
 	constexpr float min_collision_distance = 2.0f * Param::UNIT_RADIUS;
@@ -72,14 +73,14 @@ void collide_unit_pair(Vector2* pos, Vector2* vel, int a_idx, int b_idx)
 
 	float half_pennetration_distance = 0.5f * (min_collision_distance - distance);
 
-	pos[a_idx].x -= normal_x * half_pennetration_distance; 
-    pos[a_idx].y -= normal_y * half_pennetration_distance;
+	x_pos[a_idx] -= normal_x * half_pennetration_distance; 
+    y_pos[a_idx] -= normal_y * half_pennetration_distance;
 
-	pos[b_idx].x += normal_x * half_pennetration_distance;
-    pos[b_idx].y += normal_y * half_pennetration_distance;
+	x_pos[b_idx] += normal_x * half_pennetration_distance;
+    y_pos[b_idx] += normal_y * half_pennetration_distance;
 
-	float relative_vel_x = vel[b_idx].x - vel[a_idx].x;
-	float relative_vel_y = vel[b_idx].y - vel[a_idx].y;
+	float relative_vel_x = x_vel[b_idx] - x_vel[a_idx];
+	float relative_vel_y = y_vel[b_idx] - y_vel[a_idx];
 
 	float normal_velocity = relative_vel_x * normal_x + relative_vel_y * normal_y;
     if (normal_velocity >= 0.0f)
@@ -89,11 +90,11 @@ void collide_unit_pair(Vector2* pos, Vector2* vel, int a_idx, int b_idx)
 
     float impulse = -(1.0f + Param::RESTITUTION) * normal_velocity * 0.5f;
 
-	vel[a_idx].x -= normal_x * impulse; 
-    vel[a_idx].y -= normal_y * impulse;
+	x_vel[a_idx] -= normal_x * impulse; 
+    y_vel[a_idx] -= normal_y * impulse;
 
-	vel[b_idx].x += normal_x * impulse;
-    vel[b_idx].y += normal_y * impulse;
+	x_vel[b_idx] += normal_x * impulse;
+    y_vel[b_idx] += normal_y * impulse;
 }
 
 void resolve_unit_collisions(Entities& units)
@@ -111,7 +112,7 @@ void resolve_unit_collisions(Entities& units)
         {
             continue;
         }
-        int cell = get_cell_index(units.positions[i]);
+        int cell = get_cell_index(units.x_positions[i], units.y_positions[i]);
         next[i] = head[cell];
         head[cell] = i;
     }
@@ -121,8 +122,9 @@ void resolve_unit_collisions(Entities& units)
     {
         for (int a = head[c0]; a != -1; a = next[a])
             for (int b = head[c1]; b != -1; b = next[b])
-                collide_unit_pair(units.positions.get(), units.velocities.get(), a, b);
+                collide_unit_pair(units.get_x_positions(), units.get_y_positions(), units.get_x_velocities(), units.get_y_velocities(), a, b);
     };
+
 
     // Interates a few times to make clumps stable
     for (int it = 0; it < Param::UNIT_COLLISION_ITERATIONS; ++it) {
@@ -133,7 +135,7 @@ void resolve_unit_collisions(Entities& units)
                 // Within-cell pairs
                 for (int a = head[c]; a != -1; a = next[a])
                     for (int b = next[a]; b != -1; b = next[b])
-                        collide_unit_pair(units.positions.get(), units.velocities.get(), a, b);
+                        collide_unit_pair(units.get_x_positions(), units.get_y_positions(), units.get_x_velocities(), units.get_y_velocities(), a, b);
 
                 // Neighbor subset
                 if (cx + 1 < NUM_CELLS_X)                             resolve_between_cells(c, (cx + 1) + cy * NUM_CELLS_X);
@@ -145,53 +147,57 @@ void resolve_unit_collisions(Entities& units)
     }
 }
 
-void resolve_wall_collision(Vector2& position, Vector2& velocities)
+void resolve_wall_collision(float x_pos, float y_pos, float& x_vel, float& y_vel, Entity entity_type)
 {
-    const float minX = Param::UNIT_RADIUS, maxX = Param::SCREEN_WIDTH - Param::UNIT_RADIUS;
-    const float minY = Param::UNIT_RADIUS, maxY = Param::SCREEN_HEIGHT - Param::UNIT_RADIUS;
+    const float entity_radius = Param::RADIUS[idx(entity_type)];
 
+    const float x_min = entity_radius;
+	const float y_min = entity_radius;
+    const float x_max = Param::SCREEN_WIDTH - entity_radius;
+    const float y_max = Param::SCREEN_HEIGHT - entity_radius;
+   
     // Left wall
-    if (position.x < minX)
+    if (x_pos < x_min)
     {
-        position.x = minX;
+        x_pos = x_min;
 
-        if (velocities.x < 0.0f)
+        if (x_vel < 0.0f)
         {
-            velocities.x = -velocities.x * Param::RESTITUTION;
+            x_vel = -x_vel * Param::RESTITUTION;
         }
-        velocities.y *= (1.0f - Param::WALL_FRICTION);
+        y_vel *= (1.0f - Param::WALL_FRICTION);
     }
-    else if (position.x > maxX)
+    else if (x_pos > x_max)
     {
-        position.x = maxX;
+        x_pos = x_max;
 
-        if (velocities.x > 0.0f)
+        if (x_vel > 0.0f)
         {
-            velocities.x = -velocities.x * Param::RESTITUTION;
+            x_vel = -x_vel * Param::RESTITUTION;
         }
-        velocities.y *= (1.0f - Param::WALL_FRICTION);
+        y_vel *= (1.0f - Param::WALL_FRICTION);
     }
 
     // Bottom wall
-    if (position.y < minY)
+    if (y_pos < y_min)
     {
-        position.y = minY;
+        y_pos = y_min;
 
-        if (velocities.y < 0.0f)
+        if (y_vel < 0.0f)
         {
-            velocities.y = -velocities.y * Param::RESTITUTION;
+            y_vel = -y_vel * Param::RESTITUTION;
         }
-        velocities.x *= (1.0f - Param::WALL_FRICTION);
+        x_vel *= (1.0f - Param::WALL_FRICTION);
     }
-    else if (position.y > maxY)
+    else if (y_pos > y_max)
     {
-        position.y = maxY;
+        y_pos = y_max;
 
-        if (velocities.y > 0.0f)
+        if (y_vel > 0.0f)
         {
-            velocities.y = -velocities.y * Param::RESTITUTION;
+            y_vel = -y_vel * Param::RESTITUTION;
         }
-        velocities.x *= (1.0f - Param::WALL_FRICTION);
+        x_vel *= (1.0f - Param::WALL_FRICTION);
     }
 }
 
@@ -201,9 +207,16 @@ void advance_entities(Entities& units, float delta_time)
 
     for (std::size_t i = 0; i < Param::NUM_ENTITIES; ++i)
     {
-        units.positions[i] += Vector2Scale(units.velocities[i], delta_time);
+		units.x_positions[i] += units.x_velocities[i] * delta_time;
+		units.y_positions[i] += units.y_velocities[i] * delta_time;
 
-        resolve_wall_collision(units.positions[i], units.velocities[i]);
+        resolve_wall_collision(
+            units.x_positions[i],
+            units.y_positions[i],
+            units.x_velocities[i],
+            units.y_velocities[i],
+            units.entity_types[i]
+        );
     }
 
     resolve_unit_collisions(units);

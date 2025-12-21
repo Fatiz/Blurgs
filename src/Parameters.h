@@ -25,6 +25,7 @@ namespace Param
 	static constexpr float RESTITUTION = 0.5f;
 	static constexpr float PERFECT_OVERLAP_TOLERANCE = 1e-6f;
 	static constexpr float MAX_INITIAL_SPEED = 100.0f;
+	static constexpr float MINIMUM_SQUARE_DISTANCE_EPSILON = 1e-6f;
 
 	static constexpr Color COLOR[NUM_ENTITY_TYPES] = {
 		{ 40,  180, 255, 255 },
@@ -49,7 +50,7 @@ namespace Param
 		/* Grey Hole        */    { 0.f,      0.f,   0.f,             0.f             },
 	};
 
-	static constexpr float MAX_ATTRACTION_DISTANCE[NUM_ENTITY_TYPES] = { 100.f, 100.f, 1000.f, std::numeric_limits<float>::max() };
+	static constexpr float MAX_SQUARE_ATTRACTION_DISTANCE[NUM_ENTITY_TYPES] = { 1e4f, 1e4f, 1e6f, std::numeric_limits<float>::max() };
 
 } // namespace Param
 

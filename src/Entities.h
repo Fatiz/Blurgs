@@ -14,17 +14,27 @@ public:
 
 	Entities()
 	{
-		positions = std::make_unique<Vector2[]>(Param::NUM_ENTITIES);
-		velocities = std::make_unique<Vector2[]>(Param::NUM_ENTITIES);
+		x_positions =  std::make_unique<float[]>(Param::NUM_ENTITIES);
+		y_positions =  std::make_unique<float[]>(Param::NUM_ENTITIES);
+		x_velocities = std::make_unique<float[]>(Param::NUM_ENTITIES);
+		y_velocities = std::make_unique<float[]>(Param::NUM_ENTITIES);
 		entity_types = std::make_unique<Entity[]>(Param::NUM_ENTITIES);
 	}
 
 	Entities(const Entities&) = delete;
 	Entities& operator=(const Entities&) = delete;
 
-	std::unique_ptr<Entity[]>  entity_types;
-	std::unique_ptr<Vector2[]> positions;
-	std::unique_ptr<Vector2[]> velocities;
+	float*   get_x_positions()  { return x_positions.get(); }
+	float*   get_y_positions()  { return y_positions.get(); }
+	float*   get_x_velocities() { return x_velocities.get(); }
+	float*   get_y_velocities() { return y_velocities.get(); }
+	uint8_t* get_entity_types() { return reinterpret_cast<uint8_t*>(entity_types.get()); }
+
+	std::unique_ptr<float[]>    x_positions;
+	std::unique_ptr<float[]>    y_positions;
+	std::unique_ptr<float[]>    x_velocities;
+	std::unique_ptr<float[]>    y_velocities;
+	std::unique_ptr<Entity[]>   entity_types;
 };
 
 #endif // ENTITIES_H

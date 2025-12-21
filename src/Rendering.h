@@ -29,12 +29,16 @@ void render_entities(Entities& entities)
 	{
 		const uint8_t entity_index = idx(entities.entity_types[i]);
 
-		DrawCircleV(entities.positions[i], Param::RADIUS[entity_index], Param::COLOR[entity_index]);
+		DrawCircleV({ entities.x_positions[i], entities.y_positions[i] },
+			Param::RADIUS[entity_index],
+			Param::COLOR[entity_index]);
 
 		const float aura_radius = Param::AURA_RADIUS[entity_index];
 		if (aura_radius != 0.f)
 		{
-			DrawCircleV(entities.positions[i], aura_radius, Fade(Param::COLOR[entity_index], Param::AURA_FADE[entity_index]));
+			DrawCircleV({ entities.x_positions[i], entities.y_positions[i] },
+				aura_radius,
+				Fade(Param::COLOR[entity_index], Param::AURA_FADE[entity_index]));
 		}
 	}
 }
