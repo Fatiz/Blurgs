@@ -10,6 +10,8 @@
 
 int main(void)
 {
+    SetConfigFlags(FLAG_WINDOW_HIGHDPI);
+
     rl::init_window(Param::SCREEN_WIDTH, Param::SCREEN_HEIGHT, "Blurgs");
 	rl::set_target_fps(Param::FRAME_RATE);
 
