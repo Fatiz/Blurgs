@@ -20,7 +20,7 @@ int main(void)
     Entities entities;
     initialize_units(entities);
 
-    while (!WindowShouldClose())
+    while ( ! rl::window_should_close())
     {
 		const float delta_time = rl::frame_time();
 
