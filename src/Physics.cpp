@@ -59,7 +59,7 @@ void collide_unit_pair(float* x_pos, float* y_pos, float* x_vel, float* y_vel, i
 	float distance = std::sqrt(square_distance);
 
 	float normal_x, normal_y;
-	if (distance > Param::PERFECT_OVERLAP_TOLERANCE)
+	if (distance > Param::MINIMUM_SQUARE_DISTANCE_EPSILON)
     {
 		float inverse_distance = 1.0f / distance;
 		normal_x = dx * inverse_distance;

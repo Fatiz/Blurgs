@@ -23,7 +23,6 @@ namespace Param
 	static constexpr int COLLISION_GRID_SCALE = 1024;
 	static constexpr float WALL_FRICTION = 0.0f;
 	static constexpr float RESTITUTION = 0.5f;
-	static constexpr float PERFECT_OVERLAP_TOLERANCE = 1e-6f;
 	static constexpr float MAX_INITIAL_SPEED = 100.0f;
 	static constexpr float MINIMUM_SQUARE_DISTANCE_EPSILON = 1e-6f;
 
