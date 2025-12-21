@@ -16,7 +16,7 @@ namespace Param
 	static constexpr Vector2 CENTER_POSITION = { SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f };
 	static constexpr bool CENTRAL_GREY_HOLE = false;
 
-	static constexpr float UNIT_RADIUS = 5.0f;
+	static constexpr float UNIT_RADIUS = 2.0f;
 	static constexpr unsigned UNIT_COLLISION_ITERATIONS = 4;
 	static constexpr StartPositionMode UNIT_START_POSITION_MODE = StartPositionMode::Random;
 
@@ -38,7 +38,7 @@ namespace Param
 	/// @warning All colliables must have UNIT_RADIUS
 	static constexpr float RADIUS[NUM_ENTITY_TYPES] = { UNIT_RADIUS, UNIT_RADIUS, UNIT_RADIUS, 10.0f };
 
-	static constexpr float AURA_RADIUS[NUM_ENTITY_TYPES] = { 30.0f, 20.0f, 0.0f, 20.0f };
+	static constexpr float AURA_RADIUS[NUM_ENTITY_TYPES] = { 10.0f, 5.0f, 0.0f, 20.0f };
 	static constexpr float AURA_FADE[NUM_ENTITY_TYPES] = { 0.1f, 0.1f, 0.0f, 0.4f };
 
 	static constexpr float ATTRACTION[NUM_ENTITY_TYPES][NUM_ENTITY_TYPES] = {
