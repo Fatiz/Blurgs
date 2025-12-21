@@ -10,8 +10,8 @@
 
 int main(void)
 {
-    rl::init_window(Swarm::SCREEN_WIDTH, Swarm::SCREEN_HEIGHT, "Blurgs");
-	rl::set_target_fps(Swarm::FRAME_RATE);
+    rl::init_window(Param::SCREEN_WIDTH, Param::SCREEN_HEIGHT, "Blurgs");
+	rl::set_target_fps(Param::FRAME_RATE);
 
     Entities entities;
     initialize_units(entities);

@@ -7,7 +7,7 @@
 
 #include <limits>
 
-namespace Swarm
+namespace Param
 {
 	static constexpr unsigned NUM_ENTITIES = 10000;
 	static constexpr unsigned FRAME_RATE = 120;
@@ -51,6 +51,6 @@ namespace Swarm
 
 	static constexpr float MAX_ATTRACTION_DISTANCE[NUM_ENTITY_TYPES] = { 100.f, 100.f, 1000.f, std::numeric_limits<float>::max() };
 
-} // namespace Swarm
+} // namespace Param
 
 #endif // PARAMETERS_H

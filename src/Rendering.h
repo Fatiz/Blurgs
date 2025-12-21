@@ -25,16 +25,16 @@ namespace rl
 
 void render_entities(Entities& entities)
 {
-	for (size_t i = 0; i < Swarm::NUM_ENTITIES; ++i)
+	for (size_t i = 0; i < Param::NUM_ENTITIES; ++i)
 	{
 		const uint8_t entity_index = idx(entities.entity_types[i]);
 
-		DrawCircleV(entities.positions[i], Swarm::RADIUS[entity_index], Swarm::COLOR[entity_index]);
+		DrawCircleV(entities.positions[i], Param::RADIUS[entity_index], Param::COLOR[entity_index]);
 
-		const float aura_radius = Swarm::AURA_RADIUS[entity_index];
+		const float aura_radius = Param::AURA_RADIUS[entity_index];
 		if (aura_radius != 0.f)
 		{
-			DrawCircleV(entities.positions[i], aura_radius, Fade(Swarm::COLOR[entity_index], Swarm::AURA_FADE[entity_index]));
+			DrawCircleV(entities.positions[i], aura_radius, Fade(Param::COLOR[entity_index], Param::AURA_FADE[entity_index]));
 		}
 	}
 }

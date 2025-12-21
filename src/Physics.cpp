@@ -10,12 +10,12 @@
 
 static constexpr int float_to_grid_scale(float v)
 {
-    return (v >= 0.0f) ? (int)(v * Swarm::COLLISION_GRID_SCALE + 0.5f) : (int)(v * Swarm::COLLISION_GRID_SCALE - 0.5f);
+    return (v >= 0.0f) ? (int)(v * Param::COLLISION_GRID_SCALE + 0.5f) : (int)(v * Param::COLLISION_GRID_SCALE - 0.5f);
 }
 
-constexpr int SCREEN_WIDTH_GS = float_to_grid_scale(Swarm::SCREEN_WIDTH);
-constexpr int SCREEN_HEIGHT_GS = float_to_grid_scale(Swarm::SCREEN_HEIGHT);
-constexpr int UNIT_RADIUS_GS = float_to_grid_scale(Swarm::UNIT_RADIUS);
+constexpr int SCREEN_WIDTH_GS = float_to_grid_scale(Param::SCREEN_WIDTH);
+constexpr int SCREEN_HEIGHT_GS = float_to_grid_scale(Param::SCREEN_HEIGHT);
+constexpr int UNIT_RADIUS_GS = float_to_grid_scale(Param::UNIT_RADIUS);
 static_assert(SCREEN_WIDTH_GS > 0 && SCREEN_HEIGHT_GS > 0 && UNIT_RADIUS_GS > 0, "Arena and unit radius must be positive.");
 
 constexpr int CELL_SIZE_GS = 2 * UNIT_RADIUS_GS;
@@ -46,7 +46,7 @@ void collide_unit_pair(Vector2* pos, Vector2* vel, int a_idx, int b_idx)
 	float dy = pos[b_idx].y - pos[a_idx].y;
 	float square_distance = dx * dx + dy * dy;
 
-	constexpr float min_collision_distance = 2.0f * Swarm::UNIT_RADIUS;
+	constexpr float min_collision_distance = 2.0f * Param::UNIT_RADIUS;
     constexpr float min_square_distance = min_collision_distance * min_collision_distance;
 
     if (square_distance > min_square_distance)
@@ -57,7 +57,7 @@ void collide_unit_pair(Vector2* pos, Vector2* vel, int a_idx, int b_idx)
 	float distance = std::sqrt(square_distance);
 
 	float normal_x, normal_y;
-	if (distance > Swarm::PERFECT_OVERLAP_TOLERANCE)
+	if (distance > Param::PERFECT_OVERLAP_TOLERANCE)
     {
 		float inverse_distance = 1.0f / distance;
 		normal_x = dx * inverse_distance;
@@ -86,7 +86,7 @@ void collide_unit_pair(Vector2* pos, Vector2* vel, int a_idx, int b_idx)
         return;
     }
 
-    float impulse = -(1.0f + Swarm::RESTITUTION) * normal_velocity * 0.5f;
+    float impulse = -(1.0f + Param::RESTITUTION) * normal_velocity * 0.5f;
 
 	vel[a_idx].x -= normal_x * impulse; 
     vel[a_idx].y -= normal_y * impulse;
@@ -100,13 +100,13 @@ void resolve_unit_collisions(Entities& units)
 	TraceLog(LOG_INFO, "Resolving unit collisions using spatial grid with %d x %d cells.", NUM_CELLS_X, NUM_CELLS_Y);
 
     static std::array<int, CELL_COUNT> head;
-    static std::array<int, Swarm::NUM_ENTITIES>  next;
+    static std::array<int, Param::NUM_ENTITIES>  next;
 
     head.fill(-1);
 
-    for (int i = 0; i < Swarm::NUM_ENTITIES; ++i)
+    for (int i = 0; i < Param::NUM_ENTITIES; ++i)
     {
-        if (!Swarm::COLLIDABLE[idx(units.entity_types[i])])
+        if (!Param::COLLIDABLE[idx(units.entity_types[i])])
         {
             continue;
         }
@@ -124,7 +124,7 @@ void resolve_unit_collisions(Entities& units)
     };
 
     // Interates a few times to make clumps stable
-    for (int it = 0; it < Swarm::UNIT_COLLISION_ITERATIONS; ++it) {
+    for (int it = 0; it < Param::UNIT_COLLISION_ITERATIONS; ++it) {
         for (int cy = 0; cy < NUM_CELLS_Y; ++cy) {
             for (int cx = 0; cx < NUM_CELLS_X; ++cx) {
                 int c = cx + cy * NUM_CELLS_X;
@@ -146,8 +146,8 @@ void resolve_unit_collisions(Entities& units)
 
 void resolve_wall_collision(Vector2& position, Vector2& velocities)
 {
-    const float minX = Swarm::UNIT_RADIUS, maxX = Swarm::SCREEN_WIDTH - Swarm::UNIT_RADIUS;
-    const float minY = Swarm::UNIT_RADIUS, maxY = Swarm::SCREEN_HEIGHT - Swarm::UNIT_RADIUS;
+    const float minX = Param::UNIT_RADIUS, maxX = Param::SCREEN_WIDTH - Param::UNIT_RADIUS;
+    const float minY = Param::UNIT_RADIUS, maxY = Param::SCREEN_HEIGHT - Param::UNIT_RADIUS;
 
     // Left wall
     if (position.x < minX)
@@ -156,9 +156,9 @@ void resolve_wall_collision(Vector2& position, Vector2& velocities)
 
         if (velocities.x < 0.0f)
         {
-            velocities.x = -velocities.x * Swarm::RESTITUTION;
+            velocities.x = -velocities.x * Param::RESTITUTION;
         }
-        velocities.y *= (1.0f - Swarm::WALL_FRICTION);
+        velocities.y *= (1.0f - Param::WALL_FRICTION);
     }
     else if (position.x > maxX)
     {
@@ -166,9 +166,9 @@ void resolve_wall_collision(Vector2& position, Vector2& velocities)
 
         if (velocities.x > 0.0f)
         {
-            velocities.x = -velocities.x * Swarm::RESTITUTION;
+            velocities.x = -velocities.x * Param::RESTITUTION;
         }
-        velocities.y *= (1.0f - Swarm::WALL_FRICTION);
+        velocities.y *= (1.0f - Param::WALL_FRICTION);
     }
 
     // Bottom wall
@@ -178,9 +178,9 @@ void resolve_wall_collision(Vector2& position, Vector2& velocities)
 
         if (velocities.y < 0.0f)
         {
-            velocities.y = -velocities.y * Swarm::RESTITUTION;
+            velocities.y = -velocities.y * Param::RESTITUTION;
         }
-        velocities.x *= (1.0f - Swarm::WALL_FRICTION);
+        velocities.x *= (1.0f - Param::WALL_FRICTION);
     }
     else if (position.y > maxY)
     {
@@ -188,9 +188,9 @@ void resolve_wall_collision(Vector2& position, Vector2& velocities)
 
         if (velocities.y > 0.0f)
         {
-            velocities.y = -velocities.y * Swarm::RESTITUTION;
+            velocities.y = -velocities.y * Param::RESTITUTION;
         }
-        velocities.x *= (1.0f - Swarm::WALL_FRICTION);
+        velocities.x *= (1.0f - Param::WALL_FRICTION);
     }
 }
 
@@ -216,11 +216,11 @@ void apply_attractor(
 
 void resolve_attraction(Entities& units, float time_delta)
 {
-    for (std::size_t i = 0; i < Swarm::NUM_ENTITIES; ++i)
+    for (std::size_t i = 0; i < Param::NUM_ENTITIES; ++i)
     {
-		for (std::size_t j = 0; j < Swarm::NUM_ENTITIES; ++j)
+		for (std::size_t j = 0; j < Param::NUM_ENTITIES; ++j)
         {
-            const float strength = Swarm::ATTRACTION[idx(units.entity_types[i])][idx(units.entity_types[j])];
+            const float strength = Param::ATTRACTION[idx(units.entity_types[i])][idx(units.entity_types[j])];
             if (strength != 0.f && i != j)
             {
                 apply_attractor(
@@ -228,7 +228,7 @@ void resolve_attraction(Entities& units, float time_delta)
                     units.positions[i],
                     units.positions[j],
                     strength,
-                    Swarm::MAX_ATTRACTION_DISTANCE[idx(units.entity_types[j])],
+                    Param::MAX_ATTRACTION_DISTANCE[idx(units.entity_types[j])],
 					time_delta
                 );
             }
@@ -240,7 +240,7 @@ void advance_entities(Entities& units, float delta_time)
 {
 	resolve_attraction(units, delta_time);
 
-    for (std::size_t i = 0; i < Swarm::NUM_ENTITIES; ++i)
+    for (std::size_t i = 0; i < Param::NUM_ENTITIES; ++i)
     {
         units.positions[i] += Vector2Scale(units.velocities[i], delta_time);
 

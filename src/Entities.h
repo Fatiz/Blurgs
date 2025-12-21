@@ -14,9 +14,9 @@ public:
 
 	Entities()
 	{
-		positions = std::make_unique<Vector2[]>(Swarm::NUM_ENTITIES);
-		velocities = std::make_unique<Vector2[]>(Swarm::NUM_ENTITIES);
-		entity_types = std::make_unique<Entity[]>(Swarm::NUM_ENTITIES);
+		positions = std::make_unique<Vector2[]>(Param::NUM_ENTITIES);
+		velocities = std::make_unique<Vector2[]>(Param::NUM_ENTITIES);
+		entity_types = std::make_unique<Entity[]>(Param::NUM_ENTITIES);
 	}
 
 	Entities(const Entities&) = delete;
