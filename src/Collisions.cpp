@@ -2,6 +2,8 @@
 
 #include "Parameters.h"
 
+#include "raylib.h"
+
 #include <array>
 #include <cmath>
 
@@ -94,6 +96,8 @@ void collide_unit_pair(Vector2* pos, Vector2* vel, int a_idx, int b_idx)
 
 void resolve_unit_collisions(Entities& units)
 {
+	TraceLog(LOG_INFO, "Resolving unit collisions using spatial grid with %d x %d cells.", NUM_CELLS_X, NUM_CELLS_Y);
+
     static std::array<int, CELL_COUNT> head;
     static std::array<int, Swarm::NUM_ENTITIES>  next;
 

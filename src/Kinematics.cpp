@@ -32,13 +32,14 @@ void resolve_attraction(Entities& units, float time_delta)
     {
 		for (std::size_t j = 0; j < Swarm::NUM_ENTITIES; ++j)
         {
-            if (i != j)
+            const float strength = Swarm::ATTRACTION[idx(units.entity_types[i])][idx(units.entity_types[j])];
+            if (strength != 0.f && i != j)
             {
                 apply_attractor(
                     units.velocities[i],
                     units.positions[i],
                     units.positions[j],
-                    Swarm::ATTRACTION[idx(units.entity_types[i])][idx(units.entity_types[j])],
+                    strength,
                     Swarm::MAX_ATTRACTION_DISTANCE[idx(units.entity_types[j])],
 					time_delta
                 );
