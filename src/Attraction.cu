@@ -1,5 +1,8 @@
 #include "Attraction.h"
 
+#include "Parameters.h"
+#include "Utilities.h"
+
 #include <cuda_runtime.h>
 
 #include <stdexcept>
@@ -23,42 +26,61 @@ void resolve_attraction(Entities& units, float time_delta)
 {
     const int N = Param::NUM_ENTITIES;
 
-    cudaMemcpyToSymbol(c_attraction, Param::ATTRACTION, NUM_ENTITY_TYPES * sizeof(float));
-    cudaMemcpyToSymbol(c_max_attraction_distance, Param::MAX_SQUARE_ATTRACTION_DISTANCE, NUM_ENTITY_TYPES * sizeof(float));
+    cuda_check(
+        cudaMemcpyToSymbol(
+            c_attraction,
+            Param::ATTRACTION,
+            NUM_ENTITY_TYPES * NUM_ENTITY_TYPES * sizeof(float)),
+        "cudaMemcpyToSymbol c_attraction failed.");
 
-    float* d_pos_x = nullptr,
-    float* d_pos_y = nullptr,
-    float* d_vel_x = nullptr,
+    cuda_check(
+        cudaMemcpyToSymbol(
+            c_max_square_attraction_distance,
+            Param::MAX_SQUARE_ATTRACTION_DISTANCE,
+            NUM_ENTITY_TYPES * sizeof(float)),
+        "cudaMemcpyToSymbol c_max_square_attraction_distance.");
+
+	float min_eps = Param::MINIMUM_SQUARE_DISTANCE_EPSILON;
+    cuda_check(
+        cudaMemcpyToSymbol(
+            c_minimum_square_distance_epsilon,
+            &min_eps,
+            sizeof(float)),
+        "cudaMemcpyToSymbol c_minimum_square_distance_epsilon.");
+
+    float* d_pos_x = nullptr;
+    float* d_pos_y = nullptr;
+    float* d_vel_x = nullptr;
     float* d_vel_y = nullptr;
     uint8_t* d_type = nullptr;
 
-    cudaCheck(cudaMalloc(&d_pos_x, sizeof(float) * N), "cudaMalloc(d_pos_x) failed");
-    cudaCheck(cudaMalloc(&d_pos_y, sizeof(float) * N), "cudaMalloc(d_pos_y) failed");
-    cudaCheck(cudaMalloc(&d_vel_x, sizeof(float) * N), "cudaMalloc(d_vel_x) failed");
-    cudaCheck(cudaMalloc(&d_vel_y, sizeof(float) * N), "cudaMalloc(d_vel_y) failed");
-    cudaCheck(cudaMalloc(&d_type, sizeof(uint8_t) * N), "cudaMalloc(d_type) failed");
+    cuda_check(cudaMalloc(&d_pos_x, sizeof(float) * N), "cudaMalloc(d_pos_x) failed");
+    cuda_check(cudaMalloc(&d_pos_y, sizeof(float) * N), "cudaMalloc(d_pos_y) failed");
+    cuda_check(cudaMalloc(&d_vel_x, sizeof(float) * N), "cudaMalloc(d_vel_x) failed");
+    cuda_check(cudaMalloc(&d_vel_y, sizeof(float) * N), "cudaMalloc(d_vel_y) failed");
+    cuda_check(cudaMalloc(&d_type, sizeof(uint8_t) * N), "cudaMalloc(d_type) failed");
 
-    cudaCheck(
+    cuda_check(
         cudaMemcpy(d_pos_x, units.get_x_positions(), sizeof(float) * N, cudaMemcpyHostToDevice),
         "cudaMemcpy(pos_x H->D) failed"
     );
 
-    cudaCheck(
+    cuda_check(
         cudaMemcpy(d_pos_y, units.get_y_positions(), sizeof(float) * N, cudaMemcpyHostToDevice),
         "cudaMemcpy(pos_y H->D) failed"
     );
 
-    cudaCheck(
+    cuda_check(
         cudaMemcpy(d_vel_x, units.get_x_velocities(), sizeof(float) * N, cudaMemcpyHostToDevice),
         "cudaMemcpy(vel_x H->D) failed"
     );
 
-    cudaCheck(
+    cuda_check(
         cudaMemcpy(d_vel_y, units.get_y_velocities(), sizeof(float) * N, cudaMemcpyHostToDevice),
         "cudaMemcpy(vel_y H->D) failed"
     );
 
-    cudaCheck(
+    cuda_check(
         cudaMemcpy(d_type, units.get_entity_types(), sizeof(uint8_t) * N, cudaMemcpyHostToDevice),
         "cudaMemcpy(type H->D) failed"
     );
@@ -69,28 +91,28 @@ void resolve_attraction(Entities& units, float time_delta)
     switch (Param::ATTRACTION_KERNEL)
     {
 		case AttractionKernel::Naive:
-            resolve_attraction_naive << <blocks, threads >> > (
+            naive_attraction_kernel<<<blocks, threads>>>(
                 d_pos_x, d_pos_y, d_vel_x, d_vel_y, d_type, N, time_delta);
 			break;
 		default:
 			throw std::runtime_error("Unknown attraction kernel");
 	}
 
-    cudaCheck(cudaGetLastError(), "Kernel launch failed");
-    cudaCheck(cudaDeviceSynchronize(), "Kernel execution failed");
+    cuda_check(cudaGetLastError(), "Kernel launch failed");
+    cuda_check(cudaDeviceSynchronize(), "Kernel execution failed");
 
-    cudaCheck(cudaMemcpy(units.vel_x.data(), d_vel_x, sizeof(float) * N, cudaMemcpyDeviceToHost),
+    cuda_check(cudaMemcpy(units.get_x_velocities(), d_vel_x, sizeof(float) * N, cudaMemcpyDeviceToHost),
         "cudaMemcpy(vel_x D->H) failed"
     );
 
-    cudaCheck(
-        cudaMemcpy(units.vel_y.data(), d_vel_y, sizeof(float) * N, cudaMemcpyDeviceToHost),
+    cuda_check(
+        cudaMemcpy(units.get_y_velocities(), d_vel_y, sizeof(float) * N, cudaMemcpyDeviceToHost),
         "cudaMemcpy(vel_y D->H) failed"
     );
 
-    cudaFree(d_pos_x);
-    cudaFree(d_pos_y);
-    cudaFree(d_vel_x);
-    cudaFree(d_vel_y);
-    cudaFree(d_type);
+    cuda_check(cudaFree(d_pos_x), "cudaFree(d_pos_x) failed");
+    cuda_check(cudaFree(d_pos_y), "cudaFree(d_pos_y) failed");
+    cuda_check(cudaFree(d_vel_x), "cudaFree(d_vel_x) failed");
+    cuda_check(cudaFree(d_vel_y), "cudaFree(d_vel_y) failed");
+    cuda_check(cudaFree(d_type), "cudaFree(d_type) failed");
 }
