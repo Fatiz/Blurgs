@@ -27,4 +27,10 @@ enum class StartPositionMode : std::uint8_t
     Count
 };
 
+enum class AttractionKernel : std::uint8_t
+{
+    Naive = 0,
+    Count
+};
+
 #endif // TYPES_H

@@ -49,6 +49,7 @@ namespace Param
 		/* Grey Hole        */    { 0.f,      0.f,   0.f,             0.f             },
 	};
 
+	static constexpr AttractionKernel ATTRACTION_KERNEL = AttractionKernel::Naive;
 	static constexpr float MAX_SQUARE_ATTRACTION_DISTANCE[NUM_ENTITY_TYPES] = { 1e4f, 1e4f, 1e6f, std::numeric_limits<float>::max() };
 
 } // namespace Param
