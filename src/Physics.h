@@ -1,5 +1,5 @@
-#ifndef COLLISIONS_H
-#define COLLISIONS_H
+#ifndef PHYSICS_H
+#define PHYSICS_H
 
 #include "Entities.h"
 
@@ -9,4 +9,6 @@ void resolve_unit_collisions(Entities& entities);
 
 void resolve_wall_collision(Vector2& position, Vector2& velocities);
 
-#endif // COLLISIONS_H
+void update_positions(Entities& entities, float time_delta);
+
+#endif // PHYSICS_H

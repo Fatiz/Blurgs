@@ -11,8 +11,7 @@ project("Blurgs")
 
 add_executable(Blurgs
   "src/main.cpp"
-  "src/Kinematics.cpp"
-  "src/Collisions.cpp"
+  "src/Physics.cpp"
   "src/Initialization.h"
 )
 set_property(TARGET Blurgs PROPERTY CXX_STANDARD 17)
@@ -23,8 +22,7 @@ set(HEADER_FILES
   "src/Types.h"
   "src/Parameters.h"
   "src/Rendering.h"
-  "src/Kinematics.h"
-  "src/Collisions.h"
+  "src/Physics.h"
   "src/Entities.h"
 )
 set_source_files_properties(${HEADER_FILES} PROPERTIES HEADER_FILE_ONLY TRUE)
