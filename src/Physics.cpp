@@ -99,8 +99,6 @@ void collide_unit_pair(float* x_pos, float* y_pos, float* x_vel, float* y_vel, i
 
 void resolve_unit_collisions(Entities& units)
 {
-	TraceLog(LOG_INFO, "Resolving unit collisions using spatial grid with %d x %d cells.", NUM_CELLS_X, NUM_CELLS_Y);
-
     static std::array<int, CELL_COUNT> head;
     static std::array<int, Param::NUM_ENTITIES>  next;
 
