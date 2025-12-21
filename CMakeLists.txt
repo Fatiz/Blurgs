@@ -3,11 +3,13 @@
 # Enable Hot Reload for MSVC compilers if supported.
 if (POLICY CMP0141)
   cmake_policy(SET CMP0141 NEW)
-  set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT 
-	"$<IF:$<AND:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>,$<$<CONFIG:Debug,RelWithDebInfo>:EditAndContinue>,$<$<CONFIG:Debug,RelWithDebInfo>:ProgramDatabase>>")
+  set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT
+    "$<IF:$<AND:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>,$<$<CONFIG:Debug,RelWithDebInfo>:EditAndContinue>,$<$<CONFIG:Debug,RelWithDebInfo>:ProgramDatabase>>")
 endif()
 
 project("Blurgs")
+
+option(ENABLE_CUDA "Build with CUDA acceleration if available" OFF)
 
 add_executable(Blurgs
   "src/main.cpp"
@@ -39,3 +41,25 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(raylib)
 
 target_link_libraries(Blurgs PRIVATE raylib)
+
+include(CheckLanguage)
+
+# Default to CPU implementation
+target_compile_definitions(Blurgs PRIVATE USE_CUDA=0)
+
+if (ENABLE_CUDA)
+  check_language(CUDA)
+  if (CMAKE_CUDA_COMPILER)
+    enable_language(CUDA)
+
+    find_package(CUDAToolkit QUIET)
+    if (CUDAToolkit_FOUND)
+      set_property(SOURCE "src/Attraction.cpp" PROPERTY HEADER_FILE_ONLY TRUE)
+      target_sources(Blurgs PRIVATE "src/Attraction.cu")
+
+      target_compile_definitions(Blurgs PRIVATE USE_CUDA=1)
+      target_link_libraries(Blurgs PRIVATE CUDA::cudart)
+
+    endif()
+  endif()
+endif()
