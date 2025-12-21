@@ -13,12 +13,14 @@ add_executable(Blurgs
   "src/main.cpp"
   "src/Physics.cpp"
   "src/Initialization.h"
+  "src/Attraction.cpp"
 )
 set_property(TARGET Blurgs PROPERTY CXX_STANDARD 17)
 set_property(TARGET Blurgs PROPERTY CXX_STANDARD_REQUIRED ON)
 set_property(TARGET Blurgs PROPERTY CXX_EXTENSIONS OFF)
 
 set(HEADER_FILES
+  "src/Attraction.h"
   "src/Types.h"
   "src/Parameters.h"
   "src/Rendering.h"
