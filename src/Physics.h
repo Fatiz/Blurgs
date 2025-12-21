@@ -3,6 +3,6 @@
 
 #include "Entities.h"
 
-void update_positions(Entities& entities, float time_delta);
+void advance_entities(Entities& entities, float delta_time);
 
 #endif // PHYSICS_H

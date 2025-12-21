@@ -18,9 +18,9 @@ int main(void)
 
     while (!WindowShouldClose())
     {
-		const float time_delta = rl::frame_time();
+		const float delta_time = rl::frame_time();
 
-        update_positions(entities, time_delta);
+        advance_entities(entities, delta_time);
 
         rl::drawing_scope draw;
         rl::clear_background(BLACK);

@@ -236,13 +236,13 @@ void resolve_attraction(Entities& units, float time_delta)
 	}
 }
 
-void update_positions(Entities& units, float time_delta)
+void advance_entities(Entities& units, float delta_time)
 {
-	resolve_attraction(units, time_delta);
+	resolve_attraction(units, delta_time);
 
     for (std::size_t i = 0; i < Swarm::NUM_ENTITIES; ++i)
     {
-        units.positions[i] += Vector2Scale(units.velocities[i], time_delta);
+        units.positions[i] += Vector2Scale(units.velocities[i], delta_time);
 
         resolve_wall_collision(units.positions[i], units.velocities[i]);
     }
