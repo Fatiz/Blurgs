@@ -9,7 +9,7 @@ endif()
 
 project("Blurgs")
 
-option(ENABLE_CUDA "Build with CUDA acceleration if available" OFF)
+option(ENABLE_CUDA "Build with CUDA acceleration if available" ON)
 
 add_executable(Blurgs
   "src/main.cpp"
