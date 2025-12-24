@@ -2,6 +2,7 @@
 #define PARAMETERS_H
 
 #include "Types.h"
+#include "Utilities.h"
 
 #include "raylib.h"
 
@@ -66,6 +67,12 @@ namespace Param
 
 	static constexpr float MAX_SQUARE_ATTRACTION_DISTANCE[NUM_ENTITY_TYPES] =
 	{ 1e4f, 1e4f, 1e6f, std::numeric_limits<float>::max() };
+
+	static constexpr float ENTITY_DISTRIBUTION[NUM_ENTITY_TYPES] =
+	{ 0.7f, 0.3f, 0.0f, 0.0f };
+
+	static_assert(sums_to_x<float, NUM_ENTITY_TYPES>(ENTITY_DISTRIBUTION, 1.0f),
+		"ENTITY_DISTRIBUTION must sum to 1.0f");
 
 } // namespace Param
 
