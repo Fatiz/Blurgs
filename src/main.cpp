@@ -20,11 +20,12 @@ int main(void)
     Entities entities;
     initialize_units(entities);
 
+	SystemProperties system_properties;
     while ( ! rl::window_should_close())
     {
 		const float delta_time = rl::frame_time();
 
-        advance_entities(entities, delta_time);
+        system_properties = advance_entities(entities, delta_time);
 
         rl::drawing_scope draw;
         rl::clear_background(BLACK);

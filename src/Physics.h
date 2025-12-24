@@ -3,6 +3,11 @@
 
 #include "Entities.h"
 
-void advance_entities(Entities& entities, float delta_time);
+struct SystemProperties
+{
+	float temperature;
+};
+
+SystemProperties advance_entities(Entities& entities, float delta_time);
 
 #endif // PHYSICS_H

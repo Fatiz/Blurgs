@@ -199,12 +199,18 @@ void resolve_wall_collision(float x_pos, float y_pos, float& x_vel, float& y_vel
     }
 }
 
-void advance_entities(Entities& units, float delta_time)
+SystemProperties advance_entities(Entities& units, float delta_time)
 {
+	SystemProperties properties;
+
 	resolve_attraction(units, delta_time);
 
+    float sum_square_velocities = 0.0f;
     for (std::size_t i = 0; i < Param::NUM_ENTITIES; ++i)
     {
+		sum_square_velocities +=
+            units.x_velocities[i] * units.x_velocities[i] + units.y_velocities[i] * units.y_velocities[i];
+
 		units.x_positions[i] += units.x_velocities[i] * delta_time;
 		units.y_positions[i] += units.y_velocities[i] * delta_time;
 
@@ -216,6 +222,9 @@ void advance_entities(Entities& units, float delta_time)
             units.entity_types[i]
         );
     }
+	properties.temperature = sum_square_velocities * Param::TEMPERATURE_PROXY_SCALE;
 
     resolve_unit_collisions(units);
+
+    return properties;
 }
