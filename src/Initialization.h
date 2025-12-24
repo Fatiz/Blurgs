@@ -25,15 +25,25 @@ void initialize_units(Entities& entities)
 			continue;
 		}
 
-		const Entity entity_type = static_cast<Entity>(GetRandomValue(0, 1));
+		const Entity entity_type = static_cast<Entity>(GetRandomValue(0, 2));
 		entities.entity_types[i] = entity_type;
 
 		const float radius = Param::RADIUS[idx(entity_type)];
-		entities.x_positions[i] = static_cast<float>(GetRandomValue(radius, Param::SCREEN_WIDTH - radius));
-		entities.y_positions[i] = static_cast<float>(GetRandomValue(radius, Param::SCREEN_HEIGHT - radius));
+		entities.x_positions[i] = static_cast<float>(
+			GetRandomValue(radius,
+				Param::SCREEN_WIDTH - radius));
 
-		entities.x_velocities[i] = static_cast<float>(GetRandomValue(-Param::MAX_INITIAL_SPEED, Param::MAX_INITIAL_SPEED));
-		entities.y_velocities[i] = static_cast<float>(GetRandomValue(-Param::MAX_INITIAL_SPEED, Param::MAX_INITIAL_SPEED));
+		entities.y_positions[i] = static_cast<float>(
+			GetRandomValue(radius,
+				Param::SCREEN_HEIGHT - radius));
+
+		entities.x_velocities[i] = static_cast<float>(
+			GetRandomValue(-Param::MAX_INITIAL_SPEED,
+				Param::MAX_INITIAL_SPEED));
+
+		entities.y_velocities[i] = static_cast<float>(
+			GetRandomValue(-Param::MAX_INITIAL_SPEED,
+				Param::MAX_INITIAL_SPEED));
 	}
 }
 

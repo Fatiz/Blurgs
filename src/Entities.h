@@ -28,7 +28,11 @@ public:
 	float*   get_y_positions()  { return y_positions.get(); }
 	float*   get_x_velocities() { return x_velocities.get(); }
 	float*   get_y_velocities() { return y_velocities.get(); }
-	uint8_t* get_entity_types() { return reinterpret_cast<uint8_t*>(entity_types.get()); }
+
+	uint8_t* get_entity_types()
+	{
+		return reinterpret_cast<uint8_t*>(entity_types.get());
+	}
 
 	std::unique_ptr<float[]>    x_positions;
 	std::unique_ptr<float[]>    y_positions;

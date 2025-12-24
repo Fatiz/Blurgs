@@ -19,7 +19,8 @@ enum class Entity : std::uint8_t
     GreyHole = 3,
     Count
 };
-static constexpr unsigned NUM_ENTITY_TYPES = static_cast<unsigned>(Entity::Count);
+static constexpr unsigned NUM_ENTITY_TYPES =
+    static_cast<unsigned>(Entity::Count);
 
 enum class StartPositionMode : std::uint8_t
 {

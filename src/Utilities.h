@@ -8,35 +8,35 @@
 
 struct EveryN
 {
-    unsigned N;
-    unsigned remaining;
+	unsigned N;
+	unsigned remaining;
 
-    explicit EveryN(unsigned N) : N(N), remaining(N) {};
+	explicit EveryN(unsigned N) : N(N), remaining(N) {};
 
-    void reset()
-    {
-        remaining = N;
+	void reset()
+	{
+		remaining = N;
 	}
 
-    void tick()
-    {
-        if (remaining > 0)
-        {
-            --remaining;
-        }
+	void tick()
+	{
+		if (remaining > 0)
+		{
+			--remaining;
+		}
 	}
 
-    bool ready() const
-    {
-        return remaining == 0;
-    }
+	bool ready() const
+	{
+		return remaining == 0;
+	}
 };
 
 static inline void cuda_check(cudaError_t e, const char* msg) {
-    if (e != cudaSuccess) {
-        throw std::runtime_error(
-            std::string(msg) + ": " + cudaGetErrorString(e));
-    }
+	if (e != cudaSuccess) {
+		throw std::runtime_error(
+			std::string(msg) + ": " + cudaGetErrorString(e));
+	}
 }
 
 #endif // UTILITIES_H
