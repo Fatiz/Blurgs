@@ -1,0 +1,25 @@
+#ifndef HUD_H
+#define HUD_H
+
+#include "Parameters.h"
+
+#include "raylib.h"
+
+class Hud
+{
+public:
+	static constexpr int HEIGHT = 20;
+	static constexpr int WIDTH = 251;
+	static constexpr int PADDING = 14;
+    static constexpr int FONT_SIZE = 18;
+	static constexpr Color FONT_COLOR = { 57, 255, 20, 255 };
+	static constexpr float ALPHA = 0.55f;
+	static constexpr float POSITION_Y = Param::SCREEN_HEIGHT - HEIGHT;
+	static constexpr float TEMPERATURE_POSITION_X = Param::SCREEN_WIDTH - 230.0f;
+	static constexpr float FPS_POSITION_X = Param::SCREEN_WIDTH - 85;
+
+	float temperature = 0.0f;
+	int frames_per_second = 0;
+};
+
+#endif // HUD_H

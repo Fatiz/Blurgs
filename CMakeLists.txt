@@ -29,6 +29,7 @@ set(HEADER_FILES
   "src/Physics.h"
   "src/Entities.h"
   "src/Utilities.h"
+  "src/Hud.h"
 )
 set_source_files_properties(${HEADER_FILES} PROPERTIES HEADER_FILE_ONLY TRUE)
 

@@ -1,6 +1,7 @@
 #ifndef RENDERING_H
 #define RENDERING_H
 
+#include "Hud.h"
 #include "Parameters.h"
 #include "Types.h"
 
@@ -41,6 +42,22 @@ void render_entities(Entities& entities)
 				Fade(Param::COLOR[entity_index], Param::AURA_FADE[entity_index]));
 		}
 	}
+}
+
+void render_hud(const Hud& hud)
+{
+	Rectangle hud_rectangle = {
+		static_cast<float>(Param::SCREEN_WIDTH - Hud::WIDTH),
+		static_cast<float>(Param::SCREEN_HEIGHT - Hud::HEIGHT),
+		static_cast<float>(Param::SCREEN_WIDTH),
+		static_cast<float>(Hud::HEIGHT)
+	};
+
+	Color hud_color = Fade(BLACK, Hud::ALPHA);
+	DrawRectangleRec(hud_rectangle, hud_color);
+
+	DrawText(TextFormat("FPS: %d", hud.frames_per_second), Hud::FPS_POSITION_X, Hud::POSITION_Y, Hud::FONT_SIZE, Hud::FONT_COLOR);
+	DrawText(TextFormat("TEMP: %5.3g", hud.temperature), Hud::TEMPERATURE_POSITION_X, Hud::POSITION_Y, Hud::FONT_SIZE, Hud::FONT_COLOR);
 }
 
 #endif // RENDERING_H

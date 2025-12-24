@@ -20,6 +20,7 @@ int main(void)
     Entities entities;
     initialize_units(entities);
 
+    Hud hud;
 	SystemProperties system_properties;
     while ( ! rl::window_should_close())
     {
@@ -31,6 +32,14 @@ int main(void)
         rl::clear_background(BLACK);
 
 		render_entities(entities);
+
+        // placeholder for event counter
+        if (true)
+        {
+			hud.temperature = system_properties.temperature;
+			hud.frames_per_second = GetFPS();
+		}
+        render_hud(hud);
     }
     rl::close_window();
 
