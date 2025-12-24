@@ -1,11 +1,10 @@
 #include "Attraction.h"
 
 #include "Parameters.h"
-#include "Utilities.h"
+#include "CudaUtilities.h"
 
 #include <cuda_runtime.h>
 
-#include <stdexcept>
 #include <crt/math_functions.h>
 
 bool device_constants_initialized = false;

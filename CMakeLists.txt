@@ -30,6 +30,7 @@ set(HEADER_FILES
   "src/Entities.h"
   "src/Utilities.h"
   "src/Hud.h"
+  "src/CudaUtilities.h"
 )
 set_source_files_properties(${HEADER_FILES} PROPERTIES HEADER_FILE_ONLY TRUE)
 
