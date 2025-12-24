@@ -70,3 +70,8 @@ void resolve_attraction(Entities& entities, float time_delta)
 		}
 	}
 }
+
+void update_device_constants()
+{
+	// There are no device constants to update in the CPU implementation.
+}

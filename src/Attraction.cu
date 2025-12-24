@@ -8,9 +8,37 @@
 #include <stdexcept>
 #include <crt/math_functions.h>
 
+bool device_constants_initialized = false;
 __constant__ float c_max_square_attraction_distance[NUM_ENTITY_TYPES];
 __constant__ float c_attraction[NUM_ENTITY_TYPES][NUM_ENTITY_TYPES];
 __constant__ float c_minimum_square_distance_epsilon;
+
+void update_device_constants()
+{
+	cuda_check(
+		cudaMemcpyToSymbol(
+			c_attraction,
+			Param::ATTRACTION,
+			NUM_ENTITY_TYPES * NUM_ENTITY_TYPES * sizeof(float)),
+		"cudaMemcpyToSymbol c_attraction failed.");
+
+	cuda_check(
+		cudaMemcpyToSymbol(
+			c_max_square_attraction_distance,
+			Param::MAX_SQUARE_ATTRACTION_DISTANCE,
+			NUM_ENTITY_TYPES * sizeof(float)),
+		"cudaMemcpyToSymbol c_max_square_attraction_distance.");
+
+	float min_eps = Param::MINIMUM_SQUARE_DISTANCE_EPSILON;
+	cuda_check(
+		cudaMemcpyToSymbol(
+			c_minimum_square_distance_epsilon,
+			&min_eps,
+			sizeof(float)),
+		"cudaMemcpyToSymbol c_minimum_square_distance_epsilon.");
+
+	device_constants_initialized = true;
+}
 
 __global__ void naive_attraction_kernel(
 	const float* __restrict__ pos_x,
@@ -82,29 +110,12 @@ __global__ void naive_attraction_kernel(
 
 void resolve_attraction(Entities& units, float time_delta)
 {
+	if (!device_constants_initialized)
+	{
+		update_device_constants();
+	}
+
 	const int N = Param::NUM_ENTITIES;
-
-	cuda_check(
-		cudaMemcpyToSymbol(
-			c_attraction,
-			Param::ATTRACTION,
-			NUM_ENTITY_TYPES * NUM_ENTITY_TYPES * sizeof(float)),
-		"cudaMemcpyToSymbol c_attraction failed.");
-
-	cuda_check(
-		cudaMemcpyToSymbol(
-			c_max_square_attraction_distance,
-			Param::MAX_SQUARE_ATTRACTION_DISTANCE,
-			NUM_ENTITY_TYPES * sizeof(float)),
-		"cudaMemcpyToSymbol c_max_square_attraction_distance.");
-
-	float min_eps = Param::MINIMUM_SQUARE_DISTANCE_EPSILON;
-	cuda_check(
-		cudaMemcpyToSymbol(
-			c_minimum_square_distance_epsilon,
-			&min_eps,
-			sizeof(float)),
-		"cudaMemcpyToSymbol c_minimum_square_distance_epsilon.");
 
 	float* d_pos_x = nullptr;
 	float* d_pos_y = nullptr;
