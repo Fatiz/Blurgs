@@ -5,10 +5,24 @@
 #include "Entities.h"
 #include "Types.h"
 
+#include <vector>
+
 void initialize_units(Entities& entities)
 {
 	/// @warning Only Random mode is currently supported.
 	static_assert(Param::UNIT_START_POSITION_MODE == StartPositionMode::Random);
+
+	constexpr int RAND_SCALE = 1000;
+
+	std::vector<int> thresholds;
+	thresholds.reserve(NUM_ENTITY_TYPES);
+
+	int accumulate = 0;
+	for (float p : Param::ENTITY_DISTRIBUTION) {
+		accumulate += static_cast<int>(p * RAND_SCALE);
+		thresholds.push_back(accumulate);
+	}
+	thresholds.back() = RAND_SCALE;
 
 	for (std::size_t i = 0; i < Param::NUM_ENTITIES; ++i)
 	{
@@ -25,7 +39,17 @@ void initialize_units(Entities& entities)
 			continue;
 		}
 
-		const Entity entity_type = static_cast<Entity>(GetRandomValue(0, 2));
+		const int random_value = GetRandomValue(0, RAND_SCALE - 1);
+
+		Entity entity_type = Entity::Blurg;
+		for (std::size_t j = 0; j < thresholds.size(); ++j)
+		{
+			if (random_value < thresholds[j])
+			{
+				entity_type = static_cast<Entity>(j);
+				break;
+			}
+		}
 		entities.entity_types[i] = entity_type;
 
 		const float radius = Param::RADIUS[idx(entity_type)];
