@@ -17,6 +17,7 @@ public:
 	static constexpr float POSITION_Y = Param::SCREEN_HEIGHT - HEIGHT;
 	static constexpr float TEMPERATURE_POSITION_X = Param::SCREEN_WIDTH - 230.0f;
 	static constexpr float FPS_POSITION_X = Param::SCREEN_WIDTH - 85;
+	static constexpr unsigned REFRESH_RATE = 60;
 
 	float temperature = 0.0f;
 	int frames_per_second = 0;
