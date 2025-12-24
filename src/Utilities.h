@@ -4,6 +4,8 @@
 #include <string>
 #include <stdexcept>
 
+#include <cuda_runtime.h>
+
 struct EveryN
 {
     unsigned N;
