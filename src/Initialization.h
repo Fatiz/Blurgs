@@ -54,20 +54,20 @@ void initialize_units(Entities& entities)
 
 		const float radius = Blurgs::RADIUS[idx(entity_type)];
 		entities.x_positions[i] = static_cast<float>(
-			GetRandomValue(radius,
-				Blurgs::SCREEN_WIDTH - radius));
+			GetRandomValue(static_cast<int>(radius),
+				static_cast<int>(Blurgs::SCREEN_WIDTH - radius)));
 
 		entities.y_positions[i] = static_cast<float>(
-			GetRandomValue(radius,
-				Blurgs::SCREEN_HEIGHT - radius));
+			GetRandomValue(static_cast<int>(radius),
+				static_cast<int>(Blurgs::SCREEN_HEIGHT - radius)));
 
 		entities.x_velocities[i] = static_cast<float>(
-			GetRandomValue(-Blurgs::MAX_INITIAL_SPEED,
-				Blurgs::MAX_INITIAL_SPEED));
+			GetRandomValue(static_cast<int>(-Blurgs::MAX_INITIAL_SPEED),
+				static_cast<int>(Blurgs::MAX_INITIAL_SPEED)));
 
 		entities.y_velocities[i] = static_cast<float>(
-			GetRandomValue(-Blurgs::MAX_INITIAL_SPEED,
-				Blurgs::MAX_INITIAL_SPEED));
+			GetRandomValue(static_cast<int>(-Blurgs::MAX_INITIAL_SPEED),
+				static_cast<int>(Blurgs::MAX_INITIAL_SPEED)));
 	}
 }
 

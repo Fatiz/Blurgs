@@ -16,15 +16,9 @@ public:
 	static constexpr float ALPHA = 0.55f;
 	static constexpr unsigned REFRESH_RATE = 60;
 
-	static constexpr float POSITION_Y =
-		Blurgs::SCREEN_HEIGHT - HEIGHT;
-
-	static constexpr float TEMPERATURE_POSITION_X =
-		Blurgs::SCREEN_WIDTH - 230.0f;
-
-	static constexpr float FPS_POSITION_X =
-		Blurgs::SCREEN_WIDTH - 85;
-
+	static constexpr int POSITION_Y = Blurgs::SCREEN_HEIGHT - HEIGHT;
+	static constexpr int TEMPERATURE_POSITION_X = Blurgs::SCREEN_WIDTH - 230;
+	static constexpr int FPS_POSITION_X = Blurgs::SCREEN_WIDTH - 85;
 
 	float temperature = 0.0f;
 	int frames_per_second = 0;

@@ -4,6 +4,7 @@
 #include "Rendering.h"
 #include "Utilities.h"
 #include "Entities.h"
+#include "Parameters.h"
 
 #include "raylib.h"
 
@@ -23,6 +24,7 @@ int main(void)
 	initialize_units(entities);
 
 	Hud hud;
+	Parameters parameters;
 	SystemProperties system_properties;
 	EveryN should_update_hud(Hud::REFRESH_RATE);
 	while ( ! rl::window_should_close())
@@ -30,7 +32,7 @@ int main(void)
 		should_update_hud.tick();
 		const float delta_time = rl::frame_time();
 
-		system_properties = advance_entities(entities, delta_time);
+		system_properties = advance_entities(entities, parameters, delta_time);
 
 		rl::drawing_scope draw;
 		rl::clear_background(BLACK);

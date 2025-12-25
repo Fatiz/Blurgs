@@ -31,6 +31,7 @@ set(HEADER_FILES
   "src/Utilities.h"
   "src/Hud.h"
   "src/CudaUtilities.h"
+  "src/Parameters.h"
 )
 set_source_files_properties(${HEADER_FILES} PROPERTIES HEADER_FILE_ONLY TRUE)
 

@@ -12,12 +12,12 @@ __constant__ float c_max_square_attraction_distance[NUM_ENTITY_TYPES];
 __constant__ float c_attraction[NUM_ENTITY_TYPES][NUM_ENTITY_TYPES];
 __constant__ float c_minimum_square_distance_epsilon;
 
-void update_device_constants()
+void update_device_constants(const Parameters& params)
 {
 	cuda_check(
 		cudaMemcpyToSymbol(
 			c_attraction,
-			Blurgs::ATTRACTION,
+			params.get_attractions_array(),
 			NUM_ENTITY_TYPES * NUM_ENTITY_TYPES * sizeof(float)),
 		"cudaMemcpyToSymbol c_attraction failed.");
 
@@ -107,11 +107,11 @@ __global__ void naive_attraction_kernel(
 	vel_y[i] = velocity_i_y;
 }
 
-void resolve_attraction(Entities& units, float time_delta)
+void resolve_attraction(Entities& entities, const Parameters& params, float time_delta)
 {
 	if (!device_constants_initialized)
 	{
-		update_device_constants();
+		update_device_constants(params);
 	}
 
 	const int N = Blurgs::NUM_ENTITIES;
@@ -144,7 +144,7 @@ void resolve_attraction(Entities& units, float time_delta)
 
 	cuda_check(
 		cudaMemcpy(d_pos_x,
-			units.get_x_positions(),
+			entities.get_x_positions(),
 			sizeof(float) * N,
 			cudaMemcpyHostToDevice),
 		"cudaMemcpy(pos_x H->D) failed"
@@ -152,7 +152,7 @@ void resolve_attraction(Entities& units, float time_delta)
 
 	cuda_check(
 		cudaMemcpy(d_pos_y,
-			units.get_y_positions(),
+			entities.get_y_positions(),
 			sizeof(float) * N,
 			cudaMemcpyHostToDevice),
 		"cudaMemcpy(pos_y H->D) failed"
@@ -160,7 +160,7 @@ void resolve_attraction(Entities& units, float time_delta)
 
 	cuda_check(
 		cudaMemcpy(d_vel_x,
-			units.get_x_velocities(),
+			entities.get_x_velocities(),
 			sizeof(float) * N,
 			cudaMemcpyHostToDevice),
 		"cudaMemcpy(vel_x H->D) failed"
@@ -168,7 +168,7 @@ void resolve_attraction(Entities& units, float time_delta)
 
 	cuda_check(
 		cudaMemcpy(d_vel_y,
-			units.get_y_velocities(),
+			entities.get_y_velocities(),
 			sizeof(float) * N,
 			cudaMemcpyHostToDevice),
 		"cudaMemcpy(vel_y H->D) failed"
@@ -176,7 +176,7 @@ void resolve_attraction(Entities& units, float time_delta)
 
 	cuda_check(
 		cudaMemcpy(d_type,
-			units.get_entity_types(),
+			entities.get_entity_types(),
 			sizeof(uint8_t) * N,
 			cudaMemcpyHostToDevice),
 		"cudaMemcpy(type H->D) failed"
@@ -199,14 +199,14 @@ void resolve_attraction(Entities& units, float time_delta)
 	cuda_check(cudaDeviceSynchronize(), "Kernel execution failed");
 
 	cuda_check(
-		cudaMemcpy(units.get_x_velocities(),
+		cudaMemcpy(entities.get_x_velocities(),
 			d_vel_x, sizeof(float) * N,
 			cudaMemcpyDeviceToHost),
 		"cudaMemcpy(vel_x D->H) failed"
 	);
 
 	cuda_check(
-		cudaMemcpy(units.get_y_velocities(),
+		cudaMemcpy(entities.get_y_velocities(),
 			d_vel_y, sizeof(float) * N,
 			cudaMemcpyDeviceToHost),
 		"cudaMemcpy(vel_y D->H) failed"

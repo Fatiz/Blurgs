@@ -262,11 +262,11 @@ void resolve_wall_collision(
 	}
 }
 
-SystemProperties advance_entities(Entities& units, float delta_time)
+SystemProperties advance_entities(Entities& units, const Parameters& params, float delta_time)
 {
 	SystemProperties properties;
 
-	resolve_attraction(units, delta_time);
+	resolve_attraction(units, params, delta_time);
 
 	float sum_square_velocities = 0.0f;
 	for (std::size_t i = 0; i < Blurgs::NUM_ENTITIES; ++i)

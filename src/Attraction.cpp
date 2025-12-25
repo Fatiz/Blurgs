@@ -42,15 +42,16 @@ void apply_attractor(
 	entity_y_velocity += normalized_direction_y * velocity_change_magnitude;
 }
 
-void resolve_attraction(Entities& entities, float time_delta)
+void resolve_attraction(Entities& entities, const Parameters& params, float time_delta)
 {
+	const Entity* entity_types = entities.entity_types.get();
+
 	for (std::size_t i = 0; i < Blurgs::NUM_ENTITIES; ++i)
 	{
 		for (std::size_t j = 0; j < Blurgs::NUM_ENTITIES; ++j)
 		{
-			const float strength = Blurgs::ATTRACTION
-				[idx(entities.entity_types[i])]
-				[idx(entities.entity_types[j])];
+			const float strength =
+				params.get_attraction(entity_types[i], entity_types[j]);
 
 			if (strength != 0.f && i != j)
 			{
@@ -63,7 +64,7 @@ void resolve_attraction(Entities& entities, float time_delta)
 					entities.y_positions[j],
 					strength,
 					Blurgs::MAX_SQUARE_ATTRACTION_DISTANCE[
-						idx(entities.entity_types[j])],
+						idx(entity_types[j])],
 					time_delta
 				);
 			}
@@ -71,7 +72,7 @@ void resolve_attraction(Entities& entities, float time_delta)
 	}
 }
 
-void update_device_constants()
+void update_device_constants(const Parameters& params)
 {
 	// There are no device constants to update in the CPU implementation.
 }
