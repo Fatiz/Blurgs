@@ -11,8 +11,9 @@
 
 static constexpr int float_to_grid_scale(float v)
 {
-	return (v >= 0.0f) ? (int)(v * Blurgs::COLLISION_GRID_SCALE + 0.5f) :
-		(int)(v * Blurgs::COLLISION_GRID_SCALE - 0.5f);
+	return (v >= 0.0f)
+		? (int)(v * Blurgs::COLLISION_GRID_SCALE + 0.5f)
+		: (int)(v * Blurgs::COLLISION_GRID_SCALE - 0.5f);
 }
 
 constexpr int SCREEN_WIDTH_GS = float_to_grid_scale(Blurgs::SCREEN_WIDTH);
@@ -47,13 +48,13 @@ int get_cell_index(float x_pos, float y_pos)
 	int x_cell = X_GS / CELL_SIZE_GS;
 	int y_cell = Y_GS / CELL_SIZE_GS;
 
-	x_cell = (x_cell < 0) ?
-		0 :
-		(x_cell > NUM_CELLS_X - 1 ? NUM_CELLS_X - 1 : x_cell);
+	x_cell = (x_cell < 0)
+		? 0
+		: (x_cell > NUM_CELLS_X - 1 ? NUM_CELLS_X - 1 : x_cell);
 
-	y_cell = (y_cell < 0) ?
-		0 :
-		(y_cell > NUM_CELLS_Y - 1 ? NUM_CELLS_Y - 1 : y_cell);
+	y_cell = (y_cell < 0)
+		? 0
+		: (y_cell > NUM_CELLS_Y - 1 ? NUM_CELLS_Y - 1 : y_cell);
 
 	return x_cell + y_cell * NUM_CELLS_X;
 }
