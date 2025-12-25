@@ -1,8 +1,8 @@
 #ifndef RENDERING_H
 #define RENDERING_H
 
-#include "Hud.h"
 #include "Constants.h"
+#include "Hud.h"
 #include "Types.h"
 
 // Raylib naming wrappers

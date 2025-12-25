@@ -1,10 +1,10 @@
 #ifndef CUDA_UTILITIES_H
 #define CUDA_UTILITIES_H
 
-#include <cuda_runtime.h>
-
-#include <string>
 #include <stdexcept>
+#include <string>
+
+#include <cuda_runtime.h>
 
 static inline void cuda_check(cudaError_t e, const char* msg)
 {

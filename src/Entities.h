@@ -1,12 +1,12 @@
 #ifndef ENTITIES_H
 #define ENTITIES_H
 
-#include "Constants.h"
-#include "Types.h"
+#include <memory>
 
 #include "raylib.h"
 
-#include <memory>
+#include "Constants.h"
+#include "Types.h"
 
 class Entities
 {

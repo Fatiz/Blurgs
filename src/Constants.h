@@ -1,12 +1,12 @@
 #ifndef CONSTANTS_H
 #define CONSTANTS_H
 
-#include "Types.h"
-#include "Utilities.h"
+#include <limits>
 
 #include "raylib.h"
 
-#include <limits>
+#include "Types.h"
+#include "Utilities.h"
 
 namespace Blurgs
 {

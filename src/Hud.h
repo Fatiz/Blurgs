@@ -1,11 +1,11 @@
 #ifndef HUD_H
 #define HUD_H
 
+#include "raylib.h"
+
 #include "Constants.h"
 #include "Physics.h"
 #include "Utilities.h"
-
-#include "raylib.h"
 
 class Hud
 {

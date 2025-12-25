@@ -1,11 +1,11 @@
 #ifndef INITIALIZATION_H
 #define INITIALIZATION_H
 
+#include <vector>
+
 #include "Constants.h"
 #include "Entities.h"
 #include "Types.h"
-
-#include <vector>
 
 void initialize_entities(Entities& entities)
 {

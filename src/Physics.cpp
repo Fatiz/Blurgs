@@ -1,13 +1,13 @@
 #include "Physics.h"
 
-#include "Attraction.h"
-#include "Constants.h"
-#include "Types.h"
+#include <array>
+#include <cmath>
 
 #include <raymath.h>
 
-#include <array>
-#include <cmath>
+#include "Attraction.h"
+#include "Constants.h"
+#include "Types.h"
 
 static constexpr int float_to_grid_scale(float v)
 {

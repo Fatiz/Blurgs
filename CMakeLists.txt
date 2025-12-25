@@ -13,9 +13,9 @@ option(ENABLE_CUDA "Build with CUDA acceleration if available" ON)
 
 add_executable(Blurgs
   "src/main.cpp"
-  "src/Physics.cpp"
-  "src/Initialization.h"
+
   "src/Attraction.cpp"
+  "src/Physics.cpp"
 )
 set_property(TARGET Blurgs PROPERTY CXX_STANDARD 17)
 set_property(TARGET Blurgs PROPERTY CXX_STANDARD_REQUIRED ON)
@@ -23,15 +23,16 @@ set_property(TARGET Blurgs PROPERTY CXX_EXTENSIONS OFF)
 
 set(HEADER_FILES
   "src/Attraction.h"
-  "src/Types.h"
   "src/Constants.h"
-  "src/Rendering.h"
-  "src/Physics.h"
-  "src/Entities.h"
-  "src/Utilities.h"
-  "src/Hud.h"
   "src/CudaUtilities.h"
+  "src/Entities.h"
+  "src/Hud.h"
+  "src/Initialization.h"
   "src/Parameters.h"
+  "src/Physics.h"
+  "src/Rendering.h"
+  "src/Types.h"
+  "src/Utilities.h"
 )
 set_source_files_properties(${HEADER_FILES} PROPERTIES HEADER_FILE_ONLY TRUE)
 
