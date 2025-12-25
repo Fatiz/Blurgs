@@ -16,6 +16,7 @@ add_executable(Blurgs
 
   "src/Attraction.cpp"
   "src/Physics.cpp"
+  "src/Rendering.cpp"
 )
 set_property(TARGET Blurgs PROPERTY CXX_STANDARD 17)
 set_property(TARGET Blurgs PROPERTY CXX_STANDARD_REQUIRED ON)
