@@ -1,53 +1,31 @@
-#include "Initialization.h"
-#include "Physics.h"
-#include "Constants.h"
-#include "Rendering.h"
-#include "Utilities.h"
-#include "Entities.h"
-#include "Parameters.h"
-
-#include "raylib.h"
-
 #include <cstdlib>
 
-//todo: CLI
+#include "Entities.h"
+#include "Initialization.h"
+#include "Parameters.h"
+#include "Physics.h"
+#include "Rendering.h"
+
 int main(void)
 {
-	#if defined(__APPLE__) && defined(__MACH__)
-		SetConfigFlags(FLAG_WINDOW_HIGHDPI);
-	#endif
-
-	rl::init_window(Blurgs::SCREEN_WIDTH, Blurgs::SCREEN_HEIGHT, "Blurgs");
-	rl::set_target_fps(Blurgs::FRAME_RATE);
-
-	Entities entities;
-	initialize_units(entities);
-
 	Hud hud;
+	Entities entities;
 	Parameters parameters;
-	SystemProperties system_properties;
-	EveryN should_update_hud(Hud::REFRESH_RATE);
+	SystemProperties properties;
+
+	initialize_entities(entities);
+
+	rl::WindowScope window("Blurgs");
 	while ( ! rl::window_should_close())
 	{
-		should_update_hud.tick();
+		rl::FrameScope frame;
+
 		const float delta_time = rl::frame_time();
-
-		system_properties = advance_entities(entities, parameters, delta_time);
-
-		rl::drawing_scope draw;
-		rl::clear_background(BLACK);
+		properties = advance_entities(entities, parameters, delta_time);
+		hud.update(properties);
 
 		render_entities(entities);
-
-		if (should_update_hud.ready())
-		{
-			hud.temperature = system_properties.temperature;
-			hud.frames_per_second = GetFPS();
-			should_update_hud.reset();
-		}
 		render_hud(hud);
 	}
-	rl::close_window();
-
 	return EXIT_SUCCESS;
 }

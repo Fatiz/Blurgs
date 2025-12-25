@@ -7,7 +7,7 @@
 
 #include <vector>
 
-void initialize_units(Entities& entities)
+void initialize_entities(Entities& entities)
 {
 	/// @warning Only Random mode is currently supported.
 	static_assert(

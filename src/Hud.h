@@ -2,6 +2,8 @@
 #define HUD_H
 
 #include "Constants.h"
+#include "Physics.h"
+#include "Utilities.h"
 
 #include "raylib.h"
 
@@ -22,6 +24,18 @@ public:
 
 	float temperature = 0.0f;
 	int frames_per_second = 0;
+	EveryN should_update{ REFRESH_RATE };
+
+	void update(const SystemProperties& system_properties)
+	{
+		should_update.tick();
+		if (should_update.ready())
+		{
+			temperature = system_properties.temperature;
+			frames_per_second = GetFPS();
+			should_update.reset();
+		}
+	}
 };
 
 #endif // HUD_H

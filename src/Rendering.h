@@ -8,16 +8,6 @@
 // Raylib naming wrappers
 namespace rl
 {
-	inline void init_window(int w, int h, const char* title)
-	{
-		InitWindow(w, h, title);
-	}
-
-	inline void set_target_fps(int fps)
-	{
-		SetTargetFPS(fps);
-	}
-
 	inline bool window_should_close()
 	{
 		return WindowShouldClose();
@@ -29,22 +19,31 @@ namespace rl
 		return GetFrameTime();
 	}
 
-	inline void clear_background(Color c)
+	struct FrameScope
 	{
-		ClearBackground(c);
-	}
+		FrameScope()
+		{
+			BeginDrawing();
+			ClearBackground(BLACK);
+		}
+		~FrameScope() { EndDrawing(); }
+		FrameScope(const FrameScope&) = delete;
+		FrameScope& operator=(const FrameScope&) = delete;
+	};
 
-	inline void close_window()
+	struct WindowScope
 	{
-		CloseWindow();
-	}
-
-	struct drawing_scope
-	{
-		drawing_scope() { BeginDrawing(); }
-		~drawing_scope() { EndDrawing(); }
-		drawing_scope(const drawing_scope&) = delete;
-		drawing_scope& operator=(const drawing_scope&) = delete;
+		WindowScope(const char* title)
+		{
+		#if defined(__APPLE__) && defined(__MACH__)
+			SetConfigFlags(FLAG_WINDOW_HIGHDPI);
+		#endif
+			InitWindow(Blurgs::SCREEN_WIDTH, Blurgs::SCREEN_HEIGHT, title);
+			SetTargetFPS(Blurgs::FRAME_RATE);
+		}
+		~WindowScope() { CloseWindow(); }
+		WindowScope(const WindowScope&) = delete;
+		WindowScope& operator=(const WindowScope&) = delete;
 	};
 
 } // namespace rl
