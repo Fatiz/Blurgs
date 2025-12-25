@@ -30,8 +30,8 @@ struct EveryN
 };
 
 template <typename T, std::size_t ARRAY_SIZE>
-constexpr bool sums_to_x(const T(&array)[ARRAY_SIZE],
-	T target,
+constexpr bool sums_to(T target,
+	const T(&array)[ARRAY_SIZE],
 	T tolerance = T(1e-4))
 {
 	static_assert(std::is_arithmetic_v<T>,
