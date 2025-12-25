@@ -29,8 +29,6 @@ namespace Constants
 	static constexpr float RESTITUTION = 0.5f;
 	static constexpr float MAX_INITIAL_SPEED = 100.0f;
 	static constexpr float MINIMUM_SQUARE_DISTANCE_EPSILON = 1e-6f;
-	static constexpr float TEMPERATURE_PROXY_SCALE =
-		1e-2f / (2.0f * NUM_ENTITIES - 1.0f);
 
 	static constexpr Color COLOR[NUM_ENTITY_TYPES] =
 	{
