@@ -1,16 +1,14 @@
 #include "Attraction.h"
 
+#include <cuda_runtime.h>
+
 #include "Constants.h"
 #include "CudaUtilities.h"
 
-#include <cuda_runtime.h>
-
-#include <crt/math_functions.h>
-
 bool device_constants_initialized = false;
-__constant__ float c_max_square_attraction_distance[NUM_ENTITY_TYPES];
+__constant__ float c_max_d2[NUM_ENTITY_TYPES];
 __constant__ float c_attraction[NUM_ENTITY_TYPES][NUM_ENTITY_TYPES];
-__constant__ float c_minimum_square_distance_epsilon;
+__constant__ float c_min_d2_eps;
 
 void update_device_constants(const Parameters& params)
 {
@@ -23,39 +21,43 @@ void update_device_constants(const Parameters& params)
 
 	cuda_check(
 		cudaMemcpyToSymbol(
-			c_max_square_attraction_distance,
+			c_max_d2,
 			Blurgs::MAX_SQUARE_ATTRACTION_DISTANCE,
 			NUM_ENTITY_TYPES * sizeof(float)),
-		"cudaMemcpyToSymbol c_max_square_attraction_distance.");
+		"cudaMemcpyToSymbol c_max_d2.");
 
 	float min_eps = Blurgs::MINIMUM_SQUARE_DISTANCE_EPSILON;
 	cuda_check(
 		cudaMemcpyToSymbol(
-			c_minimum_square_distance_epsilon,
+			c_min_d2_eps,
 			&min_eps,
 			sizeof(float)),
-		"cudaMemcpyToSymbol c_minimum_square_distance_epsilon.");
+		"cudaMemcpyToSymbol c_min_d2_eps.");
 
 	device_constants_initialized = true;
 }
 
-__global__ void naive_attraction_kernel(
+__global__
+void naive_attraction_kernel(
 	const float* __restrict__ pos_x,
 	const float* __restrict__ pos_y,
 	float* __restrict__ vel_x,
 	float* __restrict__ vel_y,
 	const uint8_t* __restrict__ type,
 	int N,
-	float time_delta)
+	float dt)
 {
 	int i = blockIdx.x * blockDim.x + threadIdx.x;
-	if (i >= N) return;
+	if (i >= N)
+	{
+		return;
+	}
 
-	float position_i_x = pos_x[i];
-	float position_i_y = pos_y[i];
-	float velocity_i_x = vel_x[i];
-	float velocity_i_y = vel_y[i];
-	uint8_t type_index_i = type[i];
+	float p_x = pos_x[i];
+	float p_y = pos_y[i];
+	float v_x = vel_x[i];
+	float v_y = vel_y[i];
+	uint8_t type_i = type[i];
 
 	for (int j = 0; j < N; ++j)
 	{
@@ -63,48 +65,34 @@ __global__ void naive_attraction_kernel(
 		{
 			continue;
 		}
+		uint8_t type_j = type[j];
 
-		uint8_t type_index_j = type[j];
-		float strength = c_attraction[type_index_i][type_index_j];
-
-		if (strength == 0.0f)
+		float mag_A = c_attraction[type_i][type_j];
+		if (mag_A == 0.0f)
 		{
 			continue;
 		}
 
-		float position_j_x = pos_x[j];
-		float position_j_y = pos_y[j];
+		float d_x = pos_x[j] - p_x;
+		float d_y = pos_y[j] - p_y;
+		float d2 = d_x * d_x + d_y * d_y;
 
-		float distance_x = position_j_x - position_i_x;
-		float distance_y = position_j_y - position_i_y;
-
-		float square_distance =
-			distance_x * distance_x +
-			distance_y * distance_y;
-
-		if (square_distance > 0.0f &&
-			square_distance <= c_max_square_attraction_distance[type_index_j])
+		if (d2 > 0.0f && d2 <= c_max_d2[type[j]])
 		{
-			square_distance += c_minimum_square_distance_epsilon;
+			d2 += c_min_d2_eps;
 
-			float inverse_distance = rsqrtf(square_distance);
+			float inv_d = rsqrtf(d2);
+			float inv_d2 = inv_d * inv_d;
+			float inv_d3 = inv_d2 * inv_d;
 
-			float inverse_square_distance =
-				inverse_distance * inverse_distance;
+			float mag_F = mag_A * dt * inv_d3;
 
-			float inverse_cube_distance =
-				inverse_square_distance * inverse_distance;
-
-			float force_magnitude =
-				strength * time_delta * inverse_cube_distance;
-
-			velocity_i_x += force_magnitude * distance_x;
-			velocity_i_y += force_magnitude * distance_y;
+			v_x += mag_F * d_x;
+			v_y += mag_F * d_y;
 		}
 	}
-
-	vel_x[i] = velocity_i_x;
-	vel_y[i] = velocity_i_y;
+	vel_x[i] = v_x;
+	vel_y[i] = v_y;
 }
 
 void resolve_attraction(Entities& entities, const Parameters& params, float time_delta)
