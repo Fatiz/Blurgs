@@ -8,7 +8,7 @@
 #include "Types.h"
 #include "Utilities.h"
 
-namespace Blurgs
+namespace Constants
 {
 	static constexpr unsigned NUM_ENTITIES = 2000;
 	static constexpr unsigned FRAME_RATE = 120;
@@ -65,6 +65,6 @@ namespace Blurgs
 	static_assert(sums_to<float, NUM_ENTITY_TYPES>(1.0f, ENTITY_DISTRIBUTION),
 		"ENTITY_DISTRIBUTION must sum to 1.0f");
 
-} // namespace Blurgs
+} // namespace Constants
 
 #endif // CONSTANTS_H

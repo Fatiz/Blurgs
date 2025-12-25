@@ -11,7 +11,7 @@ void initialize_entities(Entities& entities)
 {
 	/// @warning Only Random mode is currently supported.
 	static_assert(
-		Blurgs::UNIT_START_POSITION_MODE == StartPositionMode::Random);
+		Constants::UNIT_START_POSITION_MODE == StartPositionMode::Random);
 
 	constexpr int RAND_SCALE = 1000;
 
@@ -19,18 +19,18 @@ void initialize_entities(Entities& entities)
 	thresholds.reserve(NUM_ENTITY_TYPES);
 
 	int accumulate = 0;
-	for (float p : Blurgs::ENTITY_DISTRIBUTION) {
+	for (float p : Constants::ENTITY_DISTRIBUTION) {
 		accumulate += static_cast<int>(p * RAND_SCALE);
 		thresholds.push_back(accumulate);
 	}
 	thresholds.back() = RAND_SCALE;
 
-	for (std::size_t i = 0; i < Blurgs::NUM_ENTITIES; ++i)
+	for (std::size_t i = 0; i < Constants::NUM_ENTITIES; ++i)
 	{
-		if (Blurgs::CENTRAL_GREY_HOLE && i == 0)
+		if (Constants::CENTRAL_GREY_HOLE && i == 0)
 		{
-			entities.x_positions[0] = Blurgs::CENTER_POSITION.x;
-			entities.y_positions[0] = Blurgs::CENTER_POSITION.y;
+			entities.x_positions[0] = Constants::CENTER_POSITION.x;
+			entities.y_positions[0] = Constants::CENTER_POSITION.y;
 
 			entities.x_velocities[0] = 0.0f;
 			entities.y_velocities[0] = 0.0f;
@@ -53,22 +53,22 @@ void initialize_entities(Entities& entities)
 		}
 		entities.entity_types[i] = entity_type;
 
-		const float radius = Blurgs::RADIUS[idx(entity_type)];
+		const float radius = Constants::RADIUS[idx(entity_type)];
 		entities.x_positions[i] = static_cast<float>(
 			GetRandomValue(static_cast<int>(radius),
-				static_cast<int>(Blurgs::SCREEN_WIDTH - radius)));
+				static_cast<int>(Constants::SCREEN_WIDTH - radius)));
 
 		entities.y_positions[i] = static_cast<float>(
 			GetRandomValue(static_cast<int>(radius),
-				static_cast<int>(Blurgs::SCREEN_HEIGHT - radius)));
+				static_cast<int>(Constants::SCREEN_HEIGHT - radius)));
 
 		entities.x_velocities[i] = static_cast<float>(
-			GetRandomValue(static_cast<int>(-Blurgs::MAX_INITIAL_SPEED),
-				static_cast<int>(Blurgs::MAX_INITIAL_SPEED)));
+			GetRandomValue(static_cast<int>(-Constants::MAX_INITIAL_SPEED),
+				static_cast<int>(Constants::MAX_INITIAL_SPEED)));
 
 		entities.y_velocities[i] = static_cast<float>(
-			GetRandomValue(static_cast<int>(-Blurgs::MAX_INITIAL_SPEED),
-				static_cast<int>(Blurgs::MAX_INITIAL_SPEED)));
+			GetRandomValue(static_cast<int>(-Constants::MAX_INITIAL_SPEED),
+				static_cast<int>(Constants::MAX_INITIAL_SPEED)));
 	}
 }
 

@@ -14,11 +14,11 @@ public:
 
 	Entities()
 	{
-		x_positions =  std::make_unique<float[]>(Blurgs::NUM_ENTITIES);
-		y_positions =  std::make_unique<float[]>(Blurgs::NUM_ENTITIES);
-		x_velocities = std::make_unique<float[]>(Blurgs::NUM_ENTITIES);
-		y_velocities = std::make_unique<float[]>(Blurgs::NUM_ENTITIES);
-		entity_types = std::make_unique<Entity[]>(Blurgs::NUM_ENTITIES);
+		x_positions =  std::make_unique<float[]>(Constants::NUM_ENTITIES);
+		y_positions =  std::make_unique<float[]>(Constants::NUM_ENTITIES);
+		x_velocities = std::make_unique<float[]>(Constants::NUM_ENTITIES);
+		y_velocities = std::make_unique<float[]>(Constants::NUM_ENTITIES);
+		entity_types = std::make_unique<Entity[]>(Constants::NUM_ENTITIES);
 	}
 
 	Entities(const Entities&) = delete;
