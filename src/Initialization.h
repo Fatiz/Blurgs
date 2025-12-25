@@ -10,7 +10,8 @@
 void initialize_units(Entities& entities)
 {
 	/// @warning Only Random mode is currently supported.
-	static_assert(Blurgs::UNIT_START_POSITION_MODE == StartPositionMode::Random);
+	static_assert(
+		Blurgs::UNIT_START_POSITION_MODE == StartPositionMode::Random);
 
 	constexpr int RAND_SCALE = 1000;
 
