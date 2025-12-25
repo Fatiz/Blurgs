@@ -17,18 +17,18 @@ void update_device_constants()
 	cuda_check(
 		cudaMemcpyToSymbol(
 			c_attraction,
-			Param::ATTRACTION,
+			Blurgs::ATTRACTION,
 			NUM_ENTITY_TYPES * NUM_ENTITY_TYPES * sizeof(float)),
 		"cudaMemcpyToSymbol c_attraction failed.");
 
 	cuda_check(
 		cudaMemcpyToSymbol(
 			c_max_square_attraction_distance,
-			Param::MAX_SQUARE_ATTRACTION_DISTANCE,
+			Blurgs::MAX_SQUARE_ATTRACTION_DISTANCE,
 			NUM_ENTITY_TYPES * sizeof(float)),
 		"cudaMemcpyToSymbol c_max_square_attraction_distance.");
 
-	float min_eps = Param::MINIMUM_SQUARE_DISTANCE_EPSILON;
+	float min_eps = Blurgs::MINIMUM_SQUARE_DISTANCE_EPSILON;
 	cuda_check(
 		cudaMemcpyToSymbol(
 			c_minimum_square_distance_epsilon,
@@ -114,7 +114,7 @@ void resolve_attraction(Entities& units, float time_delta)
 		update_device_constants();
 	}
 
-	const int N = Param::NUM_ENTITIES;
+	const int N = Blurgs::NUM_ENTITIES;
 
 	float* d_pos_x = nullptr;
 	float* d_pos_y = nullptr;
@@ -185,7 +185,7 @@ void resolve_attraction(Entities& units, float time_delta)
 	constexpr int threads = 256;
 	constexpr int blocks = (N + threads - 1) / threads;
 
-	switch (Param::ATTRACTION_KERNEL)
+	switch (Blurgs::ATTRACTION_KERNEL)
 	{
 		case AttractionKernel::Naive:
 			naive_attraction_kernel<<<blocks, threads>>>(

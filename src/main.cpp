@@ -9,14 +9,15 @@
 
 #include <cstdlib>
 
+//todo: CLI
 int main(void)
 {
 	#if defined(__APPLE__) && defined(__MACH__)
 		SetConfigFlags(FLAG_WINDOW_HIGHDPI);
 	#endif
 
-	rl::init_window(Param::SCREEN_WIDTH, Param::SCREEN_HEIGHT, "Blurgs");
-	rl::set_target_fps(Param::FRAME_RATE);
+	rl::init_window(Blurgs::SCREEN_WIDTH, Blurgs::SCREEN_HEIGHT, "Blurgs");
+	rl::set_target_fps(Blurgs::FRAME_RATE);
 
 	Entities entities;
 	initialize_units(entities);

@@ -11,13 +11,13 @@
 
 static constexpr int float_to_grid_scale(float v)
 {
-	return (v >= 0.0f) ? (int)(v * Param::COLLISION_GRID_SCALE + 0.5f) :
-		(int)(v * Param::COLLISION_GRID_SCALE - 0.5f);
+	return (v >= 0.0f) ? (int)(v * Blurgs::COLLISION_GRID_SCALE + 0.5f) :
+		(int)(v * Blurgs::COLLISION_GRID_SCALE - 0.5f);
 }
 
-constexpr int SCREEN_WIDTH_GS = float_to_grid_scale(Param::SCREEN_WIDTH);
-constexpr int SCREEN_HEIGHT_GS = float_to_grid_scale(Param::SCREEN_HEIGHT);
-constexpr int UNIT_RADIUS_GS = float_to_grid_scale(Param::UNIT_RADIUS);
+constexpr int SCREEN_WIDTH_GS = float_to_grid_scale(Blurgs::SCREEN_WIDTH);
+constexpr int SCREEN_HEIGHT_GS = float_to_grid_scale(Blurgs::SCREEN_HEIGHT);
+constexpr int UNIT_RADIUS_GS = float_to_grid_scale(Blurgs::UNIT_RADIUS);
 
 static_assert(SCREEN_WIDTH_GS > 0 && SCREEN_HEIGHT_GS > 0 && UNIT_RADIUS_GS > 0,
 	"Arena and unit radius must be positive.");
@@ -71,7 +71,7 @@ void collide_unit_pair(
 
 	float square_distance = dx * dx + dy * dy;
 
-	constexpr float min_collision_distance = 2.0f * Param::UNIT_RADIUS;
+	constexpr float min_collision_distance = 2.0f * Blurgs::UNIT_RADIUS;
 
 	constexpr float min_square_distance =
 		min_collision_distance * min_collision_distance;
@@ -84,7 +84,7 @@ void collide_unit_pair(
 	float distance = std::sqrt(square_distance);
 
 	float normal_x, normal_y;
-	if (distance > Param::MINIMUM_SQUARE_DISTANCE_EPSILON)
+	if (distance > Blurgs::MINIMUM_SQUARE_DISTANCE_EPSILON)
 	{
 		float inverse_distance = 1.0f / distance;
 		normal_x = dx * inverse_distance;
@@ -117,7 +117,7 @@ void collide_unit_pair(
 		return;
 	}
 
-	float impulse = -(1.0f + Param::RESTITUTION) * normal_velocity * 0.5f;
+	float impulse = -(1.0f + Blurgs::RESTITUTION) * normal_velocity * 0.5f;
 
 	x_vel[a_idx] -= normal_x * impulse; 
 	y_vel[a_idx] -= normal_y * impulse;
@@ -129,13 +129,13 @@ void collide_unit_pair(
 void resolve_unit_collisions(Entities& units)
 {
 	static std::array<int, CELL_COUNT> head;
-	static std::array<int, Param::NUM_ENTITIES>  next;
+	static std::array<int, Blurgs::NUM_ENTITIES>  next;
 
 	head.fill(-1);
 
-	for (int i = 0; i < Param::NUM_ENTITIES; ++i)
+	for (int i = 0; i < Blurgs::NUM_ENTITIES; ++i)
 	{
-		if (!Param::COLLIDABLE[idx(units.entity_types[i])])
+		if (!Blurgs::COLLIDABLE[idx(units.entity_types[i])])
 		{
 			continue;
 		}
@@ -161,7 +161,7 @@ void resolve_unit_collisions(Entities& units)
 
 
 	// Interates a few times to make clumps stable
-	for (int it = 0; it < Param::UNIT_COLLISION_ITERATIONS; ++it) {
+	for (int it = 0; it < Blurgs::UNIT_COLLISION_ITERATIONS; ++it) {
 		for (int cy = 0; cy < NUM_CELLS_Y; ++cy) {
 			for (int cx = 0; cx < NUM_CELLS_X; ++cx) {
 				int c = cx + cy * NUM_CELLS_X;
@@ -210,12 +210,12 @@ void resolve_wall_collision(
 	float& y_vel,
 	Entity entity_type)
 {
-	const float entity_radius = Param::RADIUS[idx(entity_type)];
+	const float entity_radius = Blurgs::RADIUS[idx(entity_type)];
 
 	const float x_min = entity_radius;
 	const float y_min = entity_radius;
-	const float x_max = Param::SCREEN_WIDTH - entity_radius;
-	const float y_max = Param::SCREEN_HEIGHT - entity_radius;
+	const float x_max = Blurgs::SCREEN_WIDTH - entity_radius;
+	const float y_max = Blurgs::SCREEN_HEIGHT - entity_radius;
 
 	// Left wall
 	if (x_pos < x_min)
@@ -224,9 +224,9 @@ void resolve_wall_collision(
 
 		if (x_vel < 0.0f)
 		{
-			x_vel = -x_vel * Param::RESTITUTION;
+			x_vel = -x_vel * Blurgs::RESTITUTION;
 		}
-		y_vel *= (1.0f - Param::WALL_FRICTION);
+		y_vel *= (1.0f - Blurgs::WALL_FRICTION);
 	}
 	else if (x_pos > x_max)
 	{
@@ -234,9 +234,9 @@ void resolve_wall_collision(
 
 		if (x_vel > 0.0f)
 		{
-			x_vel = -x_vel * Param::RESTITUTION;
+			x_vel = -x_vel * Blurgs::RESTITUTION;
 		}
-		y_vel *= (1.0f - Param::WALL_FRICTION);
+		y_vel *= (1.0f - Blurgs::WALL_FRICTION);
 	}
 
 	// Bottom wall
@@ -246,9 +246,9 @@ void resolve_wall_collision(
 
 		if (y_vel < 0.0f)
 		{
-			y_vel = -y_vel * Param::RESTITUTION;
+			y_vel = -y_vel * Blurgs::RESTITUTION;
 		}
-		x_vel *= (1.0f - Param::WALL_FRICTION);
+		x_vel *= (1.0f - Blurgs::WALL_FRICTION);
 	}
 	else if (y_pos > y_max)
 	{
@@ -256,9 +256,9 @@ void resolve_wall_collision(
 
 		if (y_vel > 0.0f)
 		{
-			y_vel = -y_vel * Param::RESTITUTION;
+			y_vel = -y_vel * Blurgs::RESTITUTION;
 		}
-		x_vel *= (1.0f - Param::WALL_FRICTION);
+		x_vel *= (1.0f - Blurgs::WALL_FRICTION);
 	}
 }
 
@@ -269,7 +269,7 @@ SystemProperties advance_entities(Entities& units, float delta_time)
 	resolve_attraction(units, delta_time);
 
 	float sum_square_velocities = 0.0f;
-	for (std::size_t i = 0; i < Param::NUM_ENTITIES; ++i)
+	for (std::size_t i = 0; i < Blurgs::NUM_ENTITIES; ++i)
 	{
 		sum_square_velocities +=
 			units.x_velocities[i] * units.x_velocities[i] +
@@ -287,7 +287,7 @@ SystemProperties advance_entities(Entities& units, float delta_time)
 		);
 	}
 	properties.temperature =
-		sum_square_velocities * Param::TEMPERATURE_PROXY_SCALE;
+		sum_square_velocities * Blurgs::TEMPERATURE_PROXY_SCALE;
 
 	resolve_unit_collisions(units);
 

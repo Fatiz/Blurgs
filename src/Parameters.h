@@ -8,7 +8,7 @@
 
 #include <limits>
 
-namespace Param
+namespace Blurgs
 {
 	static constexpr unsigned NUM_ENTITIES = 2000;
 	static constexpr unsigned FRAME_RATE = 120;
@@ -69,11 +69,11 @@ namespace Param
 	{ 1e4f, 1e4f, 1e6f, std::numeric_limits<float>::max() };
 
 	static constexpr float ENTITY_DISTRIBUTION[NUM_ENTITY_TYPES] =
-	{ 0.7f, 0.3f, 0.0f, 0.0f };
+	{ 0.8f, 0.2f, 0.0f, 0.0f };
 
 	static_assert(sums_to<float, NUM_ENTITY_TYPES>(1.0f, ENTITY_DISTRIBUTION),
 		"ENTITY_DISTRIBUTION must sum to 1.0f");
 
-} // namespace Param
+} // namespace Blurgs
 
 #endif // PARAMETERS_H

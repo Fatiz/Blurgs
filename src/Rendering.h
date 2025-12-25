@@ -51,22 +51,22 @@ namespace rl
 
 void render_entities(Entities& entities)
 {
-	for (size_t i = 0; i < Param::NUM_ENTITIES; ++i)
+	for (size_t i = 0; i < Blurgs::NUM_ENTITIES; ++i)
 	{
 		const uint8_t entity_index = idx(entities.entity_types[i]);
 
 		DrawCircleV({ entities.x_positions[i], entities.y_positions[i] },
-			Param::RADIUS[entity_index],
-			Param::COLOR[entity_index]);
+			Blurgs::RADIUS[entity_index],
+			Blurgs::COLOR[entity_index]);
 
-		const float aura_radius = Param::AURA_RADIUS[entity_index];
+		const float aura_radius = Blurgs::AURA_RADIUS[entity_index];
 		if (aura_radius != 0.f)
 		{
 			DrawCircleV({ entities.x_positions[i], entities.y_positions[i] },
 				aura_radius,
 				Fade(
-					Param::COLOR[entity_index],
-					Param::AURA_FADE[entity_index]));
+					Blurgs::COLOR[entity_index],
+					Blurgs::AURA_FADE[entity_index]));
 		}
 	}
 }
@@ -74,9 +74,9 @@ void render_entities(Entities& entities)
 void render_hud(const Hud& hud)
 {
 	Rectangle hud_rectangle = {
-		static_cast<float>(Param::SCREEN_WIDTH - Hud::WIDTH),
-		static_cast<float>(Param::SCREEN_HEIGHT - Hud::HEIGHT),
-		static_cast<float>(Param::SCREEN_WIDTH),
+		static_cast<float>(Blurgs::SCREEN_WIDTH - Hud::WIDTH),
+		static_cast<float>(Blurgs::SCREEN_HEIGHT - Hud::HEIGHT),
+		static_cast<float>(Blurgs::SCREEN_WIDTH),
 		static_cast<float>(Hud::HEIGHT)
 	};
 

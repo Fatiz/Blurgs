@@ -24,7 +24,7 @@ void apply_attractor(
 		return;
 
 	const float square_distance_with_epsilon =
-		square_distance + Param::MINIMUM_SQUARE_DISTANCE_EPSILON;
+		square_distance + Blurgs::MINIMUM_SQUARE_DISTANCE_EPSILON;
 
 	float inverse_distance = 1.0f / sqrtf(square_distance_with_epsilon);
 
@@ -44,11 +44,11 @@ void apply_attractor(
 
 void resolve_attraction(Entities& entities, float time_delta)
 {
-	for (std::size_t i = 0; i < Param::NUM_ENTITIES; ++i)
+	for (std::size_t i = 0; i < Blurgs::NUM_ENTITIES; ++i)
 	{
-		for (std::size_t j = 0; j < Param::NUM_ENTITIES; ++j)
+		for (std::size_t j = 0; j < Blurgs::NUM_ENTITIES; ++j)
 		{
-			const float strength = Param::ATTRACTION
+			const float strength = Blurgs::ATTRACTION
 				[idx(entities.entity_types[i])]
 				[idx(entities.entity_types[j])];
 
@@ -62,7 +62,7 @@ void resolve_attraction(Entities& entities, float time_delta)
 					entities.x_positions[j],
 					entities.y_positions[j],
 					strength,
-					Param::MAX_SQUARE_ATTRACTION_DISTANCE[
+					Blurgs::MAX_SQUARE_ATTRACTION_DISTANCE[
 						idx(entities.entity_types[j])],
 					time_delta
 				);

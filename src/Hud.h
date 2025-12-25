@@ -17,13 +17,13 @@ public:
 	static constexpr unsigned REFRESH_RATE = 60;
 
 	static constexpr float POSITION_Y =
-		Param::SCREEN_HEIGHT - HEIGHT;
+		Blurgs::SCREEN_HEIGHT - HEIGHT;
 
 	static constexpr float TEMPERATURE_POSITION_X =
-		Param::SCREEN_WIDTH - 230.0f;
+		Blurgs::SCREEN_WIDTH - 230.0f;
 
 	static constexpr float FPS_POSITION_X =
-		Param::SCREEN_WIDTH - 85;
+		Blurgs::SCREEN_WIDTH - 85;
 
 
 	float temperature = 0.0f;
