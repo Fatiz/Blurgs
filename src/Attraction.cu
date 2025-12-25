@@ -1,6 +1,6 @@
 #include "Attraction.h"
 
-#include "Parameters.h"
+#include "Constants.h"
 #include "CudaUtilities.h"
 
 #include <cuda_runtime.h>

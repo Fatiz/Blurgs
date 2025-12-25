@@ -1,7 +1,7 @@
 #ifndef INITIALIZATION_H
 #define INITIALIZATION_H
 
-#include "Parameters.h"
+#include "Constants.h"
 #include "Entities.h"
 #include "Types.h"
 

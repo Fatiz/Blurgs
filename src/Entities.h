@@ -1,7 +1,7 @@
 #ifndef ENTITIES_H
 #define ENTITIES_H
 
-#include "Parameters.h"
+#include "Constants.h"
 #include "Types.h"
 
 #include "raylib.h"

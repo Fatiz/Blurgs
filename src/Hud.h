@@ -1,7 +1,7 @@
 #ifndef HUD_H
 #define HUD_H
 
-#include "Parameters.h"
+#include "Constants.h"
 
 #include "raylib.h"
 

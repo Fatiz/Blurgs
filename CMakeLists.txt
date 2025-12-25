@@ -1,4 +1,4 @@
-﻿cmake_minimum_required (VERSION 3.13)
+cmake_minimum_required (VERSION 3.13)
 
 # Enable Hot Reload for MSVC compilers if supported.
 if (POLICY CMP0141)
@@ -24,7 +24,7 @@ set_property(TARGET Blurgs PROPERTY CXX_EXTENSIONS OFF)
 set(HEADER_FILES
   "src/Attraction.h"
   "src/Types.h"
-  "src/Parameters.h"
+  "src/Constants.h"
   "src/Rendering.h"
   "src/Physics.h"
   "src/Entities.h"

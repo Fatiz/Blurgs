@@ -1,5 +1,5 @@
-#ifndef PARAMETERS_H
-#define PARAMETERS_H
+#ifndef CONSTANTS_H
+#define CONSTANTS_H
 
 #include "Types.h"
 #include "Utilities.h"
@@ -76,4 +76,4 @@ namespace Blurgs
 
 } // namespace Blurgs
 
-#endif // PARAMETERS_H
+#endif // CONSTANTS_H

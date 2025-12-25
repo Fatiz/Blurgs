@@ -1,6 +1,6 @@
 #include "Initialization.h"
 #include "Physics.h"
-#include "Parameters.h"
+#include "Constants.h"
 #include "Rendering.h"
 #include "Utilities.h"
 #include "Entities.h"
