@@ -18,7 +18,7 @@ namespace Constants
 		StartPositionMode::Random;
 
 	static constexpr float ENTITY_DISTRIBUTION[NUM_ENTITY_TYPES] =
-	{ 0.8f, 0.2f, 0.0f, 0.0f };
+	{ 0.5f, 0.5f, 0.0f, 0.0f };
 
 	static_assert(sums_to<float, NUM_ENTITY_TYPES>(1.0f, ENTITY_DISTRIBUTION),
 		"ENTITY_DISTRIBUTION must sum to 1.0f");
