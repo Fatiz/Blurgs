@@ -2,6 +2,8 @@
 
 #include <raymath.h>
 
+#include "Physics.h"
+
 void apply_attractor(
 	float& entity_x_velocity,
 	float& entity_y_velocity,

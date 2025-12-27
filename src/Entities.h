@@ -5,8 +5,14 @@
 
 #include "raylib.h"
 
-#include "Constants.h"
 #include "Types.h"
+#include "World.h"
+
+namespace Constants
+{
+	static constexpr float UNIT_RADIUS = 2.0f;
+
+} // End of Constants namespace
 
 class Entities
 {

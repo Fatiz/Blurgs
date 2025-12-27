@@ -1,6 +1,6 @@
 #include "Rendering.h"
 
-#include "Constants.h"
+#include "World.h"
 
 using namespace rl;
 
@@ -48,14 +48,14 @@ void render_hud(const Hud& hud)
 	DrawRectangleRec(hud_rectangle, hud_color);
 
 	DrawText(TextFormat("FPS: %d", hud.frames_per_second),
-		Hud::FPS_POSITION_X,
-		Hud::POSITION_Y,
+		Constants::SCREEN_WIDTH - Hud::FPS_X_OFFSET,
+		Constants::SCREEN_HEIGHT - Hud::HEIGHT,
 		Hud::FONT_SIZE,
 		Hud::FONT_COLOR);
 
 	DrawText(TextFormat("TEMP: %5.3g", hud.temperature),
-		Hud::TEMPERATURE_POSITION_X,
-		Hud::POSITION_Y,
+		Constants::SCREEN_WIDTH - Hud::TEMPERATURE_X_OFFSET,
+		Constants::SCREEN_HEIGHT - Hud::HEIGHT,
 		Hud::FONT_SIZE,
 		Hud::FONT_COLOR);
 }

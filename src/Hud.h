@@ -3,7 +3,6 @@
 
 #include "raylib.h"
 
-#include "Constants.h"
 #include "Physics.h"
 #include "Utilities.h"
 
@@ -18,9 +17,8 @@ public:
 	static constexpr float ALPHA = 0.55f;
 	static constexpr unsigned REFRESH_RATE = 60;
 
-	static constexpr int POSITION_Y = Constants::SCREEN_HEIGHT - HEIGHT;
-	static constexpr int TEMPERATURE_POSITION_X = Constants::SCREEN_WIDTH - 230;
-	static constexpr int FPS_POSITION_X = Constants::SCREEN_WIDTH - 85;
+	static constexpr int TEMPERATURE_X_OFFSET = 230;
+	static constexpr int FPS_X_OFFSET = 85;
 
 	float temperature = 0.0f;
 	int frames_per_second = 0;

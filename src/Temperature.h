@@ -3,6 +3,7 @@
 
 #include "Parameters.h"
 #include "SystemProperties.h"
+#include "World.h"
 
 namespace Constants
 {

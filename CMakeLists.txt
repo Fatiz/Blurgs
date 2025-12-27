@@ -17,6 +17,7 @@ add_executable(Blurgs
   "src/Attraction.cpp"
   "src/Physics.cpp"
   "src/Rendering.cpp"
+  "src/Temperature.cpp"
 )
 set_property(TARGET Blurgs PROPERTY CXX_STANDARD 17)
 set_property(TARGET Blurgs PROPERTY CXX_STANDARD_REQUIRED ON)
@@ -32,8 +33,10 @@ set(HEADER_FILES
   "src/Parameters.h"
   "src/Physics.h"
   "src/Rendering.h"
+  "src/Temperature.h"
   "src/Types.h"
   "src/Utilities.h"
+  "src/World.h"
 )
 set_source_files_properties(${HEADER_FILES} PROPERTIES HEADER_FILE_ONLY TRUE)
 

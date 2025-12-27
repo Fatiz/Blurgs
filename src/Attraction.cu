@@ -2,8 +2,8 @@
 
 #include <cuda_runtime.h>
 
-#include "Constants.h"
 #include "CudaUtilities.h"
+#include "Physics.h"
 
 bool device_constants_initialized = false;
 __constant__ float c_max_d2[NUM_ENTITY_TYPES];

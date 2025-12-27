@@ -3,15 +3,37 @@
 
 #include <vector>
 
-#include "Constants.h"
 #include "Entities.h"
+#include "Physics.h"
 #include "Types.h"
+#include "Utilities.h"
+#include "World.h"
+
+namespace Constants
+{
+	static constexpr bool CENTRAL_GREY_HOLE = false;
+	static constexpr float MAX_INITIAL_SPEED = 100.0f;
+
+	static constexpr StartPositionMode UNIT_START_POSITION_MODE =
+		StartPositionMode::Random;
+
+	static constexpr float ENTITY_DISTRIBUTION[NUM_ENTITY_TYPES] =
+	{ 0.8f, 0.2f, 0.0f, 0.0f };
+
+	static_assert(sums_to<float, NUM_ENTITY_TYPES>(1.0f, ENTITY_DISTRIBUTION),
+		"ENTITY_DISTRIBUTION must sum to 1.0f");
+
+	static constexpr Vector2 CENTER_POSITION =
+		{ SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f };
+
+} // End of Constants namespace
 
 void initialize_entities(Entities& entities)
 {
 	/// @warning Only Random mode is currently supported.
 	static_assert(
-		Constants::UNIT_START_POSITION_MODE == StartPositionMode::Random);
+		Constants::UNIT_START_POSITION_MODE == StartPositionMode::Random,
+		"The start position mode must be set to Random.");
 
 	constexpr int RAND_SCALE = 1000;
 

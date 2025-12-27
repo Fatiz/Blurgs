@@ -1,7 +1,6 @@
 #ifndef PARAMETERS_H
 #define PARAMETERS_H
 
-#include "Constants.h"
 #include "Types.h"
 
 class Parameters

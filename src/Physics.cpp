@@ -6,8 +6,9 @@
 #include <raymath.h>
 
 #include "Attraction.h"
-#include "Constants.h"
+#include "Temperature.h"
 #include "Types.h"
+#include "World.h"
 
 static constexpr int float_to_grid_scale(float v)
 {
