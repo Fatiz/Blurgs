@@ -7,7 +7,7 @@ namespace Constants
 {
 	static constexpr unsigned SCREEN_HEIGHT = 600;
 	static constexpr unsigned SCREEN_WIDTH = 1.118f * SCREEN_HEIGHT;
-	static constexpr unsigned BOX_DIM_3D = 1000;
+	static constexpr unsigned BOX_DIM_3D = 500;
 
 	static constexpr unsigned NUM_ENTITIES = 200;
 

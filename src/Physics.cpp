@@ -248,16 +248,21 @@ void resolve_unit_collisions(Entities& units)
 void resolve_wall_collision(
 	float x_pos,
 	float y_pos,
+	float z_pos,
 	float& x_vel,
 	float& y_vel,
+	float& z_vel,
 	Entity entity_type)
 {
 	const float entity_radius = Constants::RADIUS[idx(entity_type)];
 
 	const float x_min = entity_radius;
 	const float y_min = entity_radius;
+	const float z_min = entity_radius;
+
 	const float x_max = Constants::WORLD_WIDTH - entity_radius;
 	const float y_max = Constants::WORLD_HEIGHT - entity_radius;
+	const float z_max = Constants::WORLD_DEPTH - entity_radius;
 
 	// Left wall
 	if (x_pos < x_min)
@@ -269,6 +274,7 @@ void resolve_wall_collision(
 			x_vel = -x_vel * Constants::RESTITUTION;
 		}
 		y_vel *= (1.0f - Constants::WALL_FRICTION);
+		z_vel *= (1.0f - Constants::WALL_FRICTION);
 	}
 	else if (x_pos > x_max)
 	{
@@ -279,6 +285,7 @@ void resolve_wall_collision(
 			x_vel = -x_vel * Constants::RESTITUTION;
 		}
 		y_vel *= (1.0f - Constants::WALL_FRICTION);
+		z_vel *= (1.0f - Constants::WALL_FRICTION);
 	}
 
 	// Bottom wall
@@ -291,6 +298,7 @@ void resolve_wall_collision(
 			y_vel = -y_vel * Constants::RESTITUTION;
 		}
 		x_vel *= (1.0f - Constants::WALL_FRICTION);
+		z_vel *= (1.0f - Constants::WALL_FRICTION);
 	}
 	else if (y_pos > y_max)
 	{
@@ -301,6 +309,31 @@ void resolve_wall_collision(
 			y_vel = -y_vel * Constants::RESTITUTION;
 		}
 		x_vel *= (1.0f - Constants::WALL_FRICTION);
+		z_vel *= (1.0f - Constants::WALL_FRICTION);
+	}
+
+	// Back wall
+	if (z_pos < z_min)
+	{
+		z_pos = z_min;
+
+		if (z_vel < 0.0f)
+		{
+			z_vel = -z_vel * Constants::RESTITUTION;
+		}
+		x_vel *= (1.0f - Constants::WALL_FRICTION);
+		y_vel *= (1.0f - Constants::WALL_FRICTION);
+	}
+	else if (z_pos > z_max)
+	{
+		z_pos = z_max;
+
+		if (z_vel > 0.0f)
+		{
+			z_vel = -z_vel * Constants::RESTITUTION;
+		}
+		x_vel *= (1.0f - Constants::WALL_FRICTION);
+		y_vel *= (1.0f - Constants::WALL_FRICTION);
 	}
 }
 
@@ -315,16 +348,20 @@ SystemProperties advance_entities(Entities& units, const Parameters& params, flo
 	{
 		sum_square_velocities +=
 			units.x_velocities[i] * units.x_velocities[i] +
-			units.y_velocities[i] * units.y_velocities[i];
+			units.y_velocities[i] * units.y_velocities[i] +
+			units.z_velocities[i] * units.z_velocities[i];
 
 		units.x_positions[i] += units.x_velocities[i] * delta_time;
 		units.y_positions[i] += units.y_velocities[i] * delta_time;
+		units.z_positions[i] += units.z_velocities[i] * delta_time;
 
 		resolve_wall_collision(
 			units.x_positions[i],
 			units.y_positions[i],
+			units.z_positions[i],
 			units.x_velocities[i],
 			units.y_velocities[i],
+			units.z_velocities[i],
 			units.entity_types[i]
 		);
 	}
