@@ -52,6 +52,16 @@ static void InitSphereMeshes()
 	g_meshes_initialized = true;
 }
 
+bool out_of_bounds(float x, float y, float z)
+{
+	return (
+		x < 0.f ||
+		x > Constants::WORLD_WIDTH ||
+		y < 0.f ||
+		y > Constants::WORLD_HEIGHT ||
+		(Constants::ENABLE_3D && (z < 0.f || z > Constants::WORLD_DEPTH)));
+}
+
 void render_entities_3d(const Entities& entities)
 {
 	InitSphereMeshes();
@@ -71,6 +81,9 @@ void render_entities_3d(const Entities& entities)
 		const float x = entities.x_positions[i];
 		const float y = entities.y_positions[i];
 		const float z = entities.z_positions[i];
+
+		if (out_of_bounds(x, y, z))
+			continue;
 
 		transforms[t].push_back(MatrixTranslate(x, y, z));
 	}
