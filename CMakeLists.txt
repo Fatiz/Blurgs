@@ -42,6 +42,8 @@ set(HEADER_FILES
 )
 set_source_files_properties(${HEADER_FILES} PROPERTIES HEADER_FILE_ONLY TRUE)
 
+file(COPY ${CMAKE_SOURCE_DIR}/resources DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+
 include(FetchContent)
 
 FetchContent_Declare(
