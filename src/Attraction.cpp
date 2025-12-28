@@ -44,7 +44,10 @@ void apply_attractor(
 	entity_y_velocity += normalized_direction_y * velocity_change_magnitude;
 }
 
-void resolve_attraction(Entities& entities, const Parameters& params, float time_delta)
+void resolve_attraction(
+	Entities& entities,
+	const Parameters& params,
+	float time_delta)
 {
 	static_assert(Constants::ENABLE_3D == false,
 		"3D attraction is not supported in the CPU implementation.");

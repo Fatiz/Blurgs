@@ -104,7 +104,10 @@ void naive_attraction_kernel(
 	vel_z[i] = v_z;
 }
 
-void resolve_attraction(Entities& entities, const Parameters& params, float time_delta)
+void resolve_attraction(
+	Entities& entities,
+	const Parameters& params,
+	float time_delta)
 {
 	if (!device_constants_initialized)
 	{

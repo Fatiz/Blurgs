@@ -223,22 +223,26 @@ void resolve_unit_collisions(Entities& units)
 					// Neighbor subset
 					if (cx + 1 < NUM_CELLS_X)
 					{
-						resolve_between_cells(c, (cx + 1) + cy * NUM_CELLS_X);
+						resolve_between_cells(
+							c, (cx + 1) + cy * NUM_CELLS_X);
 					}
 
 					if (cy + 1 < NUM_CELLS_Y)
 					{
-						resolve_between_cells(c, cx + (cy + 1) * NUM_CELLS_X);
+						resolve_between_cells(
+							c, cx + (cy + 1) * NUM_CELLS_X);
 					}
 
 					if (cx + 1 < NUM_CELLS_X && cy + 1 < NUM_CELLS_Y)
 					{
-						resolve_between_cells(c, (cx + 1) + (cy + 1) * NUM_CELLS_X);
+						resolve_between_cells(
+							c, (cx + 1) + (cy + 1) * NUM_CELLS_X);
 					}
 
 					if (cx - 1 >= 0 && cy + 1 < NUM_CELLS_Y)
 					{
-						resolve_between_cells(c, (cx - 1) + (cy + 1) * NUM_CELLS_X);
+						resolve_between_cells(
+							c, (cx - 1) + (cy + 1) * NUM_CELLS_X);
 					}
 				}
 			}
@@ -338,7 +342,10 @@ void resolve_wall_collision(
 	}
 }
 
-SystemProperties advance_entities(Entities& units, const Parameters& params, float delta_time)
+SystemProperties advance_entities(
+	Entities& units,
+	const Parameters& params,
+	float delta_time)
 {
 	SystemProperties properties;
 

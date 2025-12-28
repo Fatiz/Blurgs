@@ -16,6 +16,9 @@ namespace Constants
 
 void update_device_constants(const Parameters& params);
 
-void resolve_attraction(Entities& entities, const Parameters& params, float time_delta);
+void resolve_attraction(
+	Entities& entities,
+	const Parameters& params,
+	float time_delta);
 
 #endif // ATTRACTION_H

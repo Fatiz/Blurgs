@@ -17,12 +17,14 @@ namespace Constants
 	static constexpr bool  COLLIDABLE[NUM_ENTITY_TYPES] =
 	{ true, true, true, false };
 
-	/// @warning All colliables must have UNIT_RADIUS
+	/// @warning All collidables must have UNIT_RADIUS
 	static constexpr float RADIUS[NUM_ENTITY_TYPES] =
 	{ UNIT_RADIUS, UNIT_RADIUS, UNIT_RADIUS, 10.0f };
 
 } // End of Constants namespace
 
-SystemProperties advance_entities(Entities& entities, const Parameters& params, float delta_time);
+SystemProperties advance_entities(Entities& entities,
+	const Parameters& params,
+	float delta_time);
 
 #endif // PHYSICS_H

@@ -8,12 +8,6 @@
 #include "Types.h"
 #include "World.h"
 
-namespace Constants
-{
-	static constexpr float UNIT_RADIUS = 6.0f;
-
-} // End of Constants namespace
-
 class Entities
 {
 public:
@@ -34,15 +28,15 @@ public:
 	Entities(const Entities&) = delete;
 	Entities& operator=(const Entities&) = delete;
 
-	float*   get_x_positions()  { return x_positions.get(); }
-	float*   get_y_positions()  { return y_positions.get(); }
-	float*   get_z_positions()  { return z_positions.get(); }
+	float*   get_x_positions() const { return x_positions.get(); }
+	float*   get_y_positions() const  { return y_positions.get(); }
+	float*   get_z_positions() const { return z_positions.get(); }
 
-	float*   get_x_velocities() { return x_velocities.get(); }
-	float*   get_y_velocities() { return y_velocities.get(); }
-	float*   get_z_velocities() { return z_velocities.get(); }
+	float*   get_x_velocities() const { return x_velocities.get(); }
+	float*   get_y_velocities() const { return y_velocities.get(); }
+	float*   get_z_velocities() const { return z_velocities.get(); }
 
-	uint8_t* get_entity_types()
+	uint8_t* get_entity_types() const
 	{
 		return reinterpret_cast<uint8_t*>(entity_types.get());
 	}
