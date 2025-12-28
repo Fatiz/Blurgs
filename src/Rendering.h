@@ -7,7 +7,7 @@
 
 namespace Constants
 {
-	static constexpr unsigned FRAME_RATE = 120;
+	static constexpr unsigned FRAME_RATE = 60;
 
 	static constexpr Color COLOR[NUM_ENTITY_TYPES] =
 	{
