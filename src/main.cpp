@@ -25,8 +25,7 @@ int main(void)
 	{
 		rl::FrameScope frame;
 
-		const float delta_time = rl::frame_time();
-		properties = advance_entities(entities, parameters, delta_time);
+		properties = advance_entities(entities, parameters, rl::frame_time());
 		hud.update(properties);
 
 		if (Constants::ENABLE_3D)
