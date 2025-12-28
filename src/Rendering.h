@@ -18,7 +18,7 @@ namespace Constants
 	};
 
 	static constexpr float AURA_RADIUS[NUM_ENTITY_TYPES] =
-	{ 10.0f, 5.0f, 0.0f, 20.0f };
+	{ 4.0f * UNIT_RADIUS, 3.0f * UNIT_RADIUS, 0.0f, 20.0f };
 
 	static constexpr float AURA_FADE[NUM_ENTITY_TYPES] =
 	{ 0.1f, 0.1f, 0.0f, 0.4f };
