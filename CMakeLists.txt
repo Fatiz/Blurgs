@@ -15,6 +15,7 @@ add_executable(Blurgs
   "src/main.cpp"
 
   "src/Attraction.cpp"
+  "src/Camera.cpp"
   "src/Physics.cpp"
   "src/Rendering.cpp"
   "src/Temperature.cpp"
@@ -25,6 +26,7 @@ set_property(TARGET Blurgs PROPERTY CXX_EXTENSIONS OFF)
 
 set(HEADER_FILES
   "src/Attraction.h"
+  "src/Camera.h"
   "src/Constants.h"
   "src/CudaUtilities.h"
   "src/Entities.h"

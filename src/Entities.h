@@ -10,7 +10,7 @@
 
 namespace Constants
 {
-	static constexpr float UNIT_RADIUS = 2.0f;
+	static constexpr float UNIT_RADIUS = 6.0f;
 
 } // End of Constants namespace
 
@@ -20,10 +20,14 @@ public:
 
 	Entities()
 	{
-		x_positions =  std::make_unique<float[]>(Constants::NUM_ENTITIES);
+		x_positions = std::make_unique<float[]>(Constants::NUM_ENTITIES);
 		y_positions =  std::make_unique<float[]>(Constants::NUM_ENTITIES);
+		z_positions =  std::make_unique<float[]>(Constants::NUM_ENTITIES);
+
 		x_velocities = std::make_unique<float[]>(Constants::NUM_ENTITIES);
 		y_velocities = std::make_unique<float[]>(Constants::NUM_ENTITIES);
+		z_velocities = std::make_unique<float[]>(Constants::NUM_ENTITIES);
+
 		entity_types = std::make_unique<Entity[]>(Constants::NUM_ENTITIES);
 	}
 
@@ -32,8 +36,11 @@ public:
 
 	float*   get_x_positions()  { return x_positions.get(); }
 	float*   get_y_positions()  { return y_positions.get(); }
+	float*   get_z_positions()  { return z_positions.get(); }
+
 	float*   get_x_velocities() { return x_velocities.get(); }
 	float*   get_y_velocities() { return y_velocities.get(); }
+	float*   get_z_velocities() { return z_velocities.get(); }
 
 	uint8_t* get_entity_types()
 	{
@@ -42,8 +49,12 @@ public:
 
 	std::unique_ptr<float[]>    x_positions;
 	std::unique_ptr<float[]>    y_positions;
+	std::unique_ptr<float[]>    z_positions;
+
 	std::unique_ptr<float[]>    x_velocities;
 	std::unique_ptr<float[]>    y_velocities;
+	std::unique_ptr<float[]>    z_velocities;
+
 	std::unique_ptr<Entity[]>   entity_types;
 };
 

@@ -23,6 +23,10 @@ namespace Constants
 	static constexpr float AURA_FADE[NUM_ENTITY_TYPES] =
 	{ 0.1f, 0.1f, 0.0f, 0.4f };
 
+	static constexpr float WIRE_THICKNESS = 1.0f;
+	static constexpr Color WIRE_COLOR = { 200, 200, 200, 255 };
+	static constexpr float WIRE_FADE = 0.2f;
+
 } // End of Constants namespace
 
 namespace rl
@@ -38,6 +42,21 @@ namespace rl
 		return GetFrameTime();
 	}
 
+	class CameraScope
+	{
+		public:
+		CameraScope(const Camera& camera)
+		{
+			BeginMode3D(camera);
+		}
+		~CameraScope()
+		{
+			EndMode3D();
+		}
+		CameraScope(const CameraScope&) = delete;
+		CameraScope& operator=(const CameraScope&) = delete;
+	};
+
 	class FrameScope
 	{
 	public:
@@ -46,7 +65,10 @@ namespace rl
 			BeginDrawing();
 			ClearBackground(BLACK);
 		}
-		~FrameScope() { EndDrawing(); }
+		~FrameScope()
+		{
+			EndDrawing();
+		}
 		FrameScope(const FrameScope&) = delete;
 		FrameScope& operator=(const FrameScope&) = delete;
 	};
@@ -61,6 +83,8 @@ namespace rl
 	};
 
 } // namespace rl
+
+void render_wireframe();
 
 void render_entities(Entities& entities);
 

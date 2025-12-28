@@ -17,20 +17,20 @@ static constexpr int float_to_grid_scale(float v)
 		: (int)(v * Constants::COLLISION_GRID_SCALE - 0.5f);
 }
 
-constexpr int SCREEN_WIDTH_GS = float_to_grid_scale(Constants::SCREEN_WIDTH);
-constexpr int SCREEN_HEIGHT_GS = float_to_grid_scale(Constants::SCREEN_HEIGHT);
+constexpr int WORLD_WIDTH_GS = float_to_grid_scale(Constants::WORLD_WIDTH);
+constexpr int WORLD_HEIGHT_GS = float_to_grid_scale(Constants::WORLD_HEIGHT);
 constexpr int UNIT_RADIUS_GS = float_to_grid_scale(Constants::UNIT_RADIUS);
 
-static_assert(SCREEN_WIDTH_GS > 0 && SCREEN_HEIGHT_GS > 0 && UNIT_RADIUS_GS > 0,
+static_assert(WORLD_WIDTH_GS > 0 && WORLD_HEIGHT_GS > 0 && UNIT_RADIUS_GS > 0,
 	"Arena and unit radius must be positive.");
 
 constexpr int CELL_SIZE_GS = 2 * UNIT_RADIUS_GS;
 
 constexpr int NUM_CELLS_X =
-	(SCREEN_WIDTH_GS + CELL_SIZE_GS - 1) / CELL_SIZE_GS;
+	(WORLD_WIDTH_GS + CELL_SIZE_GS - 1) / CELL_SIZE_GS;
 
 constexpr int NUM_CELLS_Y =
-	(SCREEN_HEIGHT_GS + CELL_SIZE_GS - 1) / CELL_SIZE_GS;
+	(WORLD_HEIGHT_GS + CELL_SIZE_GS - 1) / CELL_SIZE_GS;
 
 constexpr int CELL_COUNT = NUM_CELLS_X * NUM_CELLS_Y;
 
@@ -216,8 +216,8 @@ void resolve_wall_collision(
 
 	const float x_min = entity_radius;
 	const float y_min = entity_radius;
-	const float x_max = Constants::SCREEN_WIDTH - entity_radius;
-	const float y_max = Constants::SCREEN_HEIGHT - entity_radius;
+	const float x_max = Constants::WORLD_WIDTH - entity_radius;
+	const float y_max = Constants::WORLD_HEIGHT - entity_radius;
 
 	// Left wall
 	if (x_pos < x_min)
