@@ -4,9 +4,6 @@
 #include <cmath>
 #include <vector>
 
-#include "raylib.h"
-#include "raymath.h"
-
 #include "World.h"
 
 using namespace rl;
@@ -20,32 +17,36 @@ WindowScope::WindowScope(const char* title)
 #if defined(__APPLE__) && defined(__MACH__)
 	SetConfigFlags(FLAG_WINDOW_HIGHDPI);
 #endif
-	InitWindow(Constants::SCREEN_WIDTH, Constants::SCREEN_HEIGHT, title);
-	SetTargetFPS(Constants::FRAME_RATE);
+	initialize_window(Constants::SCREEN_WIDTH, Constants::SCREEN_HEIGHT, title);
+	set_target_fps(Constants::FRAME_RATE);
 }
 
-static void InitSphereMeshes()
+static void initialize_sphere_meshes()
 {
 	if (g_meshes_initialized)
 	{
 		return;
 	}
 
-	Shader shader = LoadShader(
+	Shader shader = load_shader(
 		"resources/shaders/instancing_unlit.vs",
 		"resources/shaders/instancing_unlit.fs");
-	shader.locs[SHADER_LOC_MATRIX_MVP] = GetShaderLocation(shader, "mvp");
-	shader.locs[SHADER_LOC_VECTOR_VIEW] = GetShaderLocation(shader, "viewPos");
+
+	shader.locs[SHADER_LOC_MATRIX_MVP] =
+		get_shader_location(shader, "mvp");
+
+	shader.locs[SHADER_LOC_VECTOR_VIEW] =
+		get_shader_location(shader, "viewPos");
 
 	for (int t = 0; t < NUM_ENTITY_TYPES; ++t)
 	{
-		g_meshes[t] = GenMeshSphere(
+		g_meshes[t] = generate_sphere_mesh(
 			Constants::RADIUS[t],
 			Constants::SPHERE_RINGS[t],
 			Constants::SPHERE_SLICES[t]);
 
-		UploadMesh(&g_meshes[t], false);
-		g_materials[t] = LoadMaterialDefault();
+		upload_mesh(&g_meshes[t], false);
+		g_materials[t] = load_default_material();
 		g_materials[t].shader = shader;
 		g_materials[t].maps[MATERIAL_MAP_ALBEDO].color = Constants::COLOR[t];
 	}
@@ -64,7 +65,7 @@ bool out_of_bounds(float x, float y, float z)
 
 void render_entities_3d(const Entities& entities)
 {
-	InitSphereMeshes();
+	initialize_sphere_meshes();
 
 	std::array<std::vector<Matrix>, NUM_ENTITY_TYPES> transforms;
 	for (int t = 0; t < NUM_ENTITY_TYPES; ++t)
@@ -85,14 +86,14 @@ void render_entities_3d(const Entities& entities)
 		if (out_of_bounds(x, y, z))
 			continue;
 
-		transforms[t].push_back(MatrixTranslate(x, y, z));
+		transforms[t].push_back(get_translation_matrix(x, y, z));
 	}
 
 	for (int t = 0; t < NUM_ENTITY_TYPES; ++t)
 	{
 		if (!transforms[t].empty())
 		{
-			DrawMeshInstanced(g_meshes[t], g_materials[t],
+			draw_mesh_instanced(g_meshes[t], g_materials[t],
 				transforms[t].data(),
 				static_cast<int>(transforms[t].size()));
 		}
@@ -101,7 +102,7 @@ void render_entities_3d(const Entities& entities)
 
 void render_wireframe()
 {
-	DrawCubeWiresV(
+	draw_cube_wires_v(
 		{
 			Constants::CENTER_X,
 			Constants::CENTER_Y,
@@ -112,7 +113,7 @@ void render_wireframe()
 			Constants::WORLD_HEIGHT,
 			Constants::WORLD_DEPTH
 		},
-		Fade(Constants::WIRE_COLOR, Constants::WIRE_FADE));
+		fade(Constants::WIRE_COLOR, Constants::WIRE_FADE));
 }
 
 void render_entities_2d(const Entities& entities)
@@ -121,16 +122,16 @@ void render_entities_2d(const Entities& entities)
 	{
 		const uint8_t entity_index = idx(entities.entity_types[i]);
 
-		DrawCircleV({ entities.x_positions[i], entities.y_positions[i] },
+		draw_circle({ entities.x_positions[i], entities.y_positions[i] },
 			Constants::RADIUS[entity_index],
 			Constants::COLOR[entity_index]);
 
 		const float aura_radius = Constants::AURA_RADIUS[entity_index];
 		if (aura_radius != 0.f)
 		{
-			DrawCircleV({ entities.x_positions[i], entities.y_positions[i] },
+			draw_circle({ entities.x_positions[i], entities.y_positions[i] },
 			aura_radius,
-			Fade(Constants::COLOR[entity_index],
+			fade(Constants::COLOR[entity_index],
 				Constants::AURA_FADE[entity_index]));
 		}
 	}
@@ -145,16 +146,16 @@ void render_hud(const Hud& hud)
 		static_cast<float>(Hud::HEIGHT)
 	};
 
-	Color color = Fade(BLACK, Hud::ALPHA);
-	DrawRectangleRec(hud_rectangle, color);
+	Color color = fade(BLACK, Hud::ALPHA);
+	draw_rectangle(hud_rectangle, color);
 
-	DrawText(TextFormat("FPS: %d", hud.frames_per_second),
+	draw_text(format_text("FPS: %d", hud.frames_per_second),
 		Constants::SCREEN_WIDTH - Hud::FPS_X_OFFSET,
 		Constants::SCREEN_HEIGHT - Hud::HEIGHT,
 		Hud::FONT_SIZE,
 		Hud::FONT_COLOR);
 
-	DrawText(TextFormat("TEMP: %5.3g", hud.temperature),
+	draw_text(format_text("TEMP: %5.3g", hud.temperature),
 		Constants::SCREEN_WIDTH - Hud::TEMPERATURE_X_OFFSET,
 		Constants::SCREEN_HEIGHT - Hud::HEIGHT,
 		Hud::FONT_SIZE,

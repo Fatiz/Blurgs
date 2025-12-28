@@ -3,6 +3,7 @@
 
 #include "Entities.h"
 #include "Hud.h"
+#include "RaylibAdapter.h"
 #include "Types.h"
 
 namespace Constants
@@ -37,60 +38,45 @@ namespace Constants
 
 } // End of Constants namespace
 
-namespace rl
+class CameraScope
 {
-	inline bool window_should_close()
+public:
+	CameraScope(const Camera& camera)
 	{
-		return WindowShouldClose();
-
+		rl::start_3D_scene(camera);
 	}
-
-	inline float frame_time()
+	~CameraScope()
 	{
-		return GetFrameTime();
+		rl::end_3D_scene();
 	}
+	CameraScope(const CameraScope&) = delete;
+	CameraScope& operator=(const CameraScope&) = delete;
+};
 
-	class CameraScope
+class FrameScope
+{
+public:
+	FrameScope()
 	{
-		public:
-		CameraScope(const Camera& camera)
-		{
-			BeginMode3D(camera);
-		}
-		~CameraScope()
-		{
-			EndMode3D();
-		}
-		CameraScope(const CameraScope&) = delete;
-		CameraScope& operator=(const CameraScope&) = delete;
-	};
-
-	class FrameScope
+		rl::begin_drawing();
+		rl::clear_background(BLACK);
+	}
+	~FrameScope()
 	{
-	public:
-		FrameScope()
-		{
-			BeginDrawing();
-			ClearBackground(BLACK);
-		}
-		~FrameScope()
-		{
-			EndDrawing();
-		}
-		FrameScope(const FrameScope&) = delete;
-		FrameScope& operator=(const FrameScope&) = delete;
-	};
+		rl::end_drawing();
+	}
+	FrameScope(const FrameScope&) = delete;
+	FrameScope& operator=(const FrameScope&) = delete;
+};
 
-	class WindowScope
-	{
-	public:
-		WindowScope(const char* title);
-		~WindowScope() { CloseWindow(); }
-		WindowScope(const WindowScope&) = delete;
-		WindowScope& operator=(const WindowScope&) = delete;
-	};
-
-} // namespace rl
+class WindowScope
+{
+public:
+	WindowScope(const char* title);
+	~WindowScope() { rl::close_window(); }
+	WindowScope(const WindowScope&) = delete;
+	WindowScope& operator=(const WindowScope&) = delete;
+};
 
 void render_wireframe();
 

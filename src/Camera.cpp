@@ -1,7 +1,6 @@
 #include "Camera.h"
 
-#include "raymath.h"
-
+#include "RaylibAdapter.h"
 #include "World.h"
 
 Camera create_camera()
@@ -24,8 +23,8 @@ Camera create_camera()
 	camera.fovy = 60.0f;
 	camera.projection = CAMERA_PERSPECTIVE;
 
-	camera.position = Vector3Add(center,
-		Vector3Scale(direction, Constants::CAMERA_DISTANCE));
+	camera.position = rl::vec3_add(center,
+		rl::vec3_scale(direction, Constants::CAMERA_DISTANCE));
 
 	return camera;
 };

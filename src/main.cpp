@@ -1,7 +1,6 @@
 #include <cstdlib>
 
-#include "raylib.h"
-#include "raymath.h"
+#include "RaylibAdapter.h"
 
 #include "Camera.h"
 #include "Entities.h"
@@ -9,6 +8,8 @@
 #include "Parameters.h"
 #include "Physics.h"
 #include "Rendering.h"
+
+using namespace rl;
 
 int main(void)
 {
@@ -20,17 +21,17 @@ int main(void)
 
 	initialize_entities(entities);
 
-	rl::WindowScope window("Blurgs");
-	while ( ! rl::window_should_close())
+	WindowScope window("Blurgs");
+	while ( ! window_should_close())
 	{
-		rl::FrameScope frame;
+		FrameScope frame;
 
-		properties = advance_entities(entities, parameters, rl::frame_time());
+		properties = advance_entities(entities, parameters, frame_time());
 		hud.update(properties);
 
 		if (Constants::ENABLE_3D)
 		{
-			rl::CameraScope scene(camera);
+			CameraScope scene(camera);
 			render_wireframe();
 			render_entities_3d(entities);
 		}

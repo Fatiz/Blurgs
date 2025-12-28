@@ -34,6 +34,7 @@ set(HEADER_FILES
   "src/Initialization.h"
   "src/Parameters.h"
   "src/Physics.h"
+  "src/RaylibAdapter.h"
   "src/Rendering.h"
   "src/Temperature.h"
   "src/Types.h"
