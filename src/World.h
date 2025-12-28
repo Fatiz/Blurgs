@@ -15,7 +15,8 @@ namespace Constants
 		"ENTITY_DISTRIBUTION must sum to 1.0f");
 
 	static constexpr unsigned SCREEN_HEIGHT = 600;
-	static constexpr unsigned SCREEN_WIDTH = 1.118f * SCREEN_HEIGHT;
+	static constexpr unsigned SCREEN_WIDTH =
+		static_cast<unsigned>(1.118f * SCREEN_HEIGHT);
 	static constexpr unsigned BOX_DIM_3D = 500;
 
 	static constexpr bool ENABLE_3D = true;
