@@ -19,6 +19,8 @@ static constexpr int float_to_grid_scale(float v)
 
 constexpr int WORLD_WIDTH_GS = float_to_grid_scale(Constants::WORLD_WIDTH);
 constexpr int WORLD_HEIGHT_GS = float_to_grid_scale(Constants::WORLD_HEIGHT);
+constexpr int WORLD_DEPTH_GS = float_to_grid_scale(Constants::WORLD_DEPTH);
+
 constexpr int UNIT_RADIUS_GS = float_to_grid_scale(Constants::UNIT_RADIUS);
 
 static_assert(WORLD_WIDTH_GS > 0 && WORLD_HEIGHT_GS > 0 && UNIT_RADIUS_GS > 0,
@@ -32,7 +34,10 @@ constexpr int NUM_CELLS_X =
 constexpr int NUM_CELLS_Y =
 	(WORLD_HEIGHT_GS + CELL_SIZE_GS - 1) / CELL_SIZE_GS;
 
-constexpr int CELL_COUNT = NUM_CELLS_X * NUM_CELLS_Y;
+constexpr int NUM_CELLS_Z =
+	(WORLD_DEPTH_GS + CELL_SIZE_GS - 1) / CELL_SIZE_GS;
+
+constexpr int CELL_COUNT = NUM_CELLS_X * NUM_CELLS_Y * NUM_CELLS_Z;
 
 static_assert(NUM_CELLS_X > 0 && NUM_CELLS_Y > 0,
 	"Grid dimensions must be positive.");
@@ -41,13 +46,15 @@ static_assert(CELL_COUNT > 0,
 	"Cell count must be positive.");
 
 
-int get_cell_index(float x_pos, float y_pos)
+int get_cell_index(float x_pos, float y_pos, float z_pos)
 {
 	int X_GS = float_to_grid_scale(x_pos);
 	int Y_GS = float_to_grid_scale(y_pos);
+	int Z_GS = float_to_grid_scale(z_pos);
 
 	int x_cell = X_GS / CELL_SIZE_GS;
 	int y_cell = Y_GS / CELL_SIZE_GS;
+	int z_cell = Z_GS / CELL_SIZE_GS;
 
 	x_cell = (x_cell < 0)
 		? 0
@@ -57,21 +64,28 @@ int get_cell_index(float x_pos, float y_pos)
 		? 0
 		: (y_cell > NUM_CELLS_Y - 1 ? NUM_CELLS_Y - 1 : y_cell);
 
-	return x_cell + y_cell * NUM_CELLS_X;
+	z_cell = (z_cell < 0)
+		? 0
+		: (z_cell > NUM_CELLS_Z - 1 ? NUM_CELLS_Z - 1 : z_cell);
+
+	return x_cell + y_cell * NUM_CELLS_X + z_cell * NUM_CELLS_X * NUM_CELLS_Y;
 }
 
 void collide_unit_pair(
 	float* x_pos,
 	float* y_pos,
+	float* z_pos,
 	float* x_vel,
 	float* y_vel,
+	float* z_vel,
 	int a_idx,
 	int b_idx)
 {
 	float dx = x_pos[b_idx] - x_pos[a_idx];
 	float dy = y_pos[b_idx] - y_pos[a_idx];
+	float dz = z_pos[b_idx] - z_pos[a_idx];
 
-	float square_distance = dx * dx + dy * dy;
+	float square_distance = dx * dx + dy * dy + dz * dz;
 
 	constexpr float min_collision_distance = 2.0f * Constants::UNIT_RADIUS;
 
@@ -85,16 +99,21 @@ void collide_unit_pair(
 
 	float distance = std::sqrt(square_distance);
 
-	float normal_x, normal_y;
+	float normal_x;
+	float normal_y;
+	float normal_z;
 	if (distance > Constants::MINIMUM_SQUARE_DISTANCE_EPSILON)
 	{
 		float inverse_distance = 1.0f / distance;
 		normal_x = dx * inverse_distance;
 		normal_y = dy * inverse_distance;
+		normal_z = dz * inverse_distance;
 	}
 	else
 	{
-		normal_x = 1.0f; normal_y = 0.0f;
+		normal_x = 1.0f;
+		normal_y = 0.0f;
+		normal_z = 0.0f;
 		distance = 0.0f;
 	}
 
@@ -103,16 +122,20 @@ void collide_unit_pair(
 
 	x_pos[a_idx] -= normal_x * half_pennetration_distance; 
 	y_pos[a_idx] -= normal_y * half_pennetration_distance;
+	z_pos[a_idx] -= normal_z * half_pennetration_distance;
 
 	x_pos[b_idx] += normal_x * half_pennetration_distance;
 	y_pos[b_idx] += normal_y * half_pennetration_distance;
+	z_pos[b_idx] += normal_z * half_pennetration_distance;
 
 	float relative_vel_x = x_vel[b_idx] - x_vel[a_idx];
 	float relative_vel_y = y_vel[b_idx] - y_vel[a_idx];
+	float relative_vel_z = z_vel[b_idx] - z_vel[a_idx];
 
 	float normal_velocity =
 		relative_vel_x * normal_x +
-		relative_vel_y * normal_y;
+		relative_vel_y * normal_y +
+		relative_vel_z * normal_z;
 
 	if (normal_velocity >= 0.0f)
 	{
@@ -123,9 +146,11 @@ void collide_unit_pair(
 
 	x_vel[a_idx] -= normal_x * impulse; 
 	y_vel[a_idx] -= normal_y * impulse;
+	z_vel[a_idx] -= normal_z * impulse;
 
 	x_vel[b_idx] += normal_x * impulse;
 	y_vel[b_idx] += normal_y * impulse;
+	z_vel[b_idx] += normal_z * impulse;
 }
 
 void resolve_unit_collisions(Entities& units)
@@ -141,7 +166,10 @@ void resolve_unit_collisions(Entities& units)
 		{
 			continue;
 		}
-		int cell = get_cell_index(units.x_positions[i], units.y_positions[i]);
+		int cell = get_cell_index(units.x_positions[i],
+			units.y_positions[i],
+			units.z_positions[i]);
+
 		next[i] = head[cell];
 		head[cell] = i;
 	}
@@ -154,8 +182,10 @@ void resolve_unit_collisions(Entities& units)
 				collide_unit_pair(
 					units.get_x_positions(),
 					units.get_y_positions(),
+					units.get_z_positions(),
 					units.get_x_velocities(),
 					units.get_y_velocities(),
+					units.get_z_velocities(),
 					a,
 					b
 				);
@@ -163,42 +193,52 @@ void resolve_unit_collisions(Entities& units)
 
 
 	// Interates a few times to make clumps stable
-	for (int it = 0; it < Constants::UNIT_COLLISION_ITERATIONS; ++it) {
-		for (int cy = 0; cy < NUM_CELLS_Y; ++cy) {
-			for (int cx = 0; cx < NUM_CELLS_X; ++cx) {
-				int c = cx + cy * NUM_CELLS_X;
-
-				// Within-cell pairs
-				for (int a = head[c]; a != -1; a = next[a])
-					for (int b = next[a]; b != -1; b = next[b])
-						collide_unit_pair(
-							units.get_x_positions(),
-							units.get_y_positions(),
-							units.get_x_velocities(),
-							units.get_y_velocities(),
-							a,
-							b
-						);
-
-				// Neighbor subset
-				if (cx + 1 < NUM_CELLS_X)
+	for (int it = 0; it < Constants::UNIT_COLLISION_ITERATIONS; ++it)
+	{
+		for (int cz = 0; cz < NUM_CELLS_Z; ++cz)
+		{
+			for (int cy = 0; cy < NUM_CELLS_Y; ++cy)
+			{
+				for (int cx = 0; cx < NUM_CELLS_X; ++cx)
 				{
-					resolve_between_cells(c, (cx + 1) + cy * NUM_CELLS_X);
-				}
+					int c = cx + cy * NUM_CELLS_X;
+					for (int a = head[c]; a != -1; a = next[a])
+					{
+						for (int b = next[a]; b != -1; b = next[b])
+						{
+							collide_unit_pair(
+								units.get_x_positions(),
+								units.get_y_positions(),
+								units.get_z_positions(),
+								units.get_x_velocities(),
+								units.get_y_velocities(),
+								units.get_z_velocities(),
+								a,
+								b
+							);
+						}
+					}
 
-				if (cy + 1 < NUM_CELLS_Y)
-				{
-					resolve_between_cells(c, cx + (cy + 1) * NUM_CELLS_X);
-				}
+					// Neighbor subset
+					if (cx + 1 < NUM_CELLS_X)
+					{
+						resolve_between_cells(c, (cx + 1) + cy * NUM_CELLS_X);
+					}
 
-				if (cx + 1 < NUM_CELLS_X && cy + 1 < NUM_CELLS_Y)
-				{
-					resolve_between_cells(c, (cx + 1) + (cy + 1) * NUM_CELLS_X);
-				}
+					if (cy + 1 < NUM_CELLS_Y)
+					{
+						resolve_between_cells(c, cx + (cy + 1) * NUM_CELLS_X);
+					}
 
-				if (cx - 1 >= 0 && cy + 1 < NUM_CELLS_Y)
-				{
-					resolve_between_cells(c, (cx - 1) + (cy + 1) * NUM_CELLS_X);
+					if (cx + 1 < NUM_CELLS_X && cy + 1 < NUM_CELLS_Y)
+					{
+						resolve_between_cells(c, (cx + 1) + (cy + 1) * NUM_CELLS_X);
+					}
+
+					if (cx - 1 >= 0 && cy + 1 < NUM_CELLS_Y)
+					{
+						resolve_between_cells(c, (cx - 1) + (cy + 1) * NUM_CELLS_X);
+					}
 				}
 			}
 		}
