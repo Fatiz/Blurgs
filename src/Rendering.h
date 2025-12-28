@@ -94,7 +94,7 @@ namespace rl
 
 void render_wireframe();
 
-void render_entities(Entities& entities);
+void render_entities_2d(const Entities& entities);
 
 void render_entities_3d(const Entities& entities);
 

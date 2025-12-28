@@ -102,49 +102,23 @@ void render_wireframe()
 		Fade(Constants::WIRE_COLOR, Constants::WIRE_FADE));
 }
 
-void render_entities(Entities& entities)
+void render_entities_2d(const Entities& entities)
 {
 	for (size_t i = 0; i < Constants::NUM_ENTITIES; ++i)
 	{
 		const uint8_t entity_index = idx(entities.entity_types[i]);
 
-		if (Constants::WORLD_DEPTH == 0.0f)
-		{
-			DrawCircleV({entities.x_positions[i],
-						 entities.y_positions[i]},
-				Constants::RADIUS[entity_index],
-				Constants::COLOR[entity_index]);
-		}
-		else
-		{
-			DrawSphere({entities.x_positions[i],
-						entities.y_positions[i],
-						entities.z_positions[i]},
-				Constants::RADIUS[entity_index],
-				Constants::COLOR[entity_index]);
-		}
+		DrawCircleV({ entities.x_positions[i], entities.y_positions[i] },
+			Constants::RADIUS[entity_index],
+			Constants::COLOR[entity_index]);
 
 		const float aura_radius = Constants::AURA_RADIUS[entity_index];
 		if (aura_radius != 0.f)
 		{
-			if (Constants::WORLD_DEPTH == 0.0f)
-			{
-				DrawCircleV({ entities.x_positions[i], entities.y_positions[i] },
-				aura_radius,
-				Fade(
-				Constants::COLOR[entity_index],
+			DrawCircleV({ entities.x_positions[i], entities.y_positions[i] },
+			aura_radius,
+			Fade(Constants::COLOR[entity_index],
 				Constants::AURA_FADE[entity_index]));
-			}
-			else
-			{
-				DrawSphere({ entities.x_positions[i],
-							 entities.y_positions[i],
-							 entities.z_positions[i] },
-					aura_radius,
-					Fade(
-						Constants::COLOR[entity_index],
-						Constants::AURA_FADE[entity_index]));
-			}
 		}
 	}
 }

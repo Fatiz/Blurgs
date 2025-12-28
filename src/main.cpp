@@ -36,7 +36,7 @@ int main(void)
 		}
 		else
 		{
-			render_entities(entities);
+			render_entities_2d(entities);
 		}
 
 		render_hud(hud);
