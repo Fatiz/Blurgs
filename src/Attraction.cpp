@@ -46,6 +46,9 @@ void apply_attractor(
 
 void resolve_attraction(Entities& entities, const Parameters& params, float time_delta)
 {
+	static_assert(Constants::ENABLE_3D == false,
+		"3D attraction is not supported in the CPU implementation.");
+
 	const Entity* entity_types = entities.entity_types.get();
 
 	for (std::size_t i = 0; i < Constants::NUM_ENTITIES; ++i)
