@@ -27,6 +27,14 @@ namespace Constants
 	static constexpr Color WIRE_COLOR = { 200, 200, 200, 255 };
 	static constexpr float WIRE_FADE = 0.2f;
 
+	static constexpr int SPHERE_RINGS[NUM_ENTITY_TYPES] = { 12, 12, 8, 8 };
+	static constexpr int SPHERE_SLICES[NUM_ENTITY_TYPES] = {
+		2 * SPHERE_RINGS[0],
+		2 * SPHERE_RINGS[1],
+		2 * SPHERE_RINGS[2],
+		2 * SPHERE_RINGS[3]
+	};
+
 } // End of Constants namespace
 
 namespace rl
@@ -87,6 +95,8 @@ namespace rl
 void render_wireframe();
 
 void render_entities(Entities& entities);
+
+void render_entities_3d(const Entities& entities);
 
 void render_hud(const Hud& hud);
 

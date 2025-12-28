@@ -32,7 +32,7 @@ int main(void)
 		{
 			rl::CameraScope scene(camera);
 			render_wireframe();
-			render_entities(entities);
+			render_entities_3d(entities);
 		}
 		else
 		{

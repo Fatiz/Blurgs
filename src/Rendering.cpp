@@ -1,8 +1,19 @@
 #include "Rendering.h"
 
+#include <array>
+#include <cmath>
+#include <vector>
+
+#include "raylib.h"
+#include "raymath.h"
+
 #include "World.h"
 
 using namespace rl;
+
+static Mesh g_meshes[NUM_ENTITY_TYPES];
+static Material g_materials[NUM_ENTITY_TYPES];
+static bool g_meshes_initialized = false;
 
 WindowScope::WindowScope(const char* title)
 {
@@ -11,6 +22,68 @@ WindowScope::WindowScope(const char* title)
 #endif
 	InitWindow(Constants::SCREEN_WIDTH, Constants::SCREEN_HEIGHT, title);
 	SetTargetFPS(Constants::FRAME_RATE);
+}
+
+static void InitSphereMeshes()
+{
+	if (g_meshes_initialized)
+	{
+		return;
+	}
+
+	Shader shader = LoadShader(
+		"resources/shaders/instancing_unlit.vs",
+		"resources/shaders/instancing_unlit.fs");
+	shader.locs[SHADER_LOC_MATRIX_MVP] = GetShaderLocation(shader, "mvp");
+	shader.locs[SHADER_LOC_VECTOR_VIEW] = GetShaderLocation(shader, "viewPos");
+
+	for (int t = 0; t < NUM_ENTITY_TYPES; ++t)
+	{
+		g_meshes[t] = GenMeshSphere(
+			Constants::RADIUS[t],
+			Constants::SPHERE_RINGS[t],
+			Constants::SPHERE_SLICES[t]);
+
+		UploadMesh(&g_meshes[t], false);
+		g_materials[t] = LoadMaterialDefault();
+		g_materials[t].shader = shader;
+		g_materials[t].maps[MATERIAL_MAP_ALBEDO].color = Constants::COLOR[t];
+	}
+	g_meshes_initialized = true;
+}
+
+void render_entities_3d(const Entities& entities)
+{
+	InitSphereMeshes();
+
+	std::array<std::vector<Matrix>, NUM_ENTITY_TYPES> transforms;
+	for (int t = 0; t < NUM_ENTITY_TYPES; ++t)
+	{
+		const int expected_number = static_cast<std::size_t>(std::ceil(
+				Constants::NUM_ENTITIES * Constants::ENTITY_DISTRIBUTION[t]));
+
+		transforms[t].reserve(expected_number);
+	}
+
+	for (size_t i = 0; i < Constants::NUM_ENTITIES; ++i)
+	{
+		const uint8_t t = idx(entities.entity_types[i]);
+		const float x = entities.x_positions[i];
+		const float y = entities.y_positions[i];
+		const float z = entities.z_positions[i];
+
+		transforms[t].push_back(MatrixTranslate(x, y, z));
+	}
+
+	for (int t = 0; t < NUM_ENTITY_TYPES; ++t)
+	{
+		if (!transforms[t].empty())
+		{
+			DrawMeshInstanced(g_meshes[t], g_materials[t],
+				transforms[t].data(),
+				static_cast<int>(transforms[t].size()));
+		}
+	}
 }
 
 void render_wireframe()

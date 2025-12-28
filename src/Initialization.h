@@ -6,7 +6,6 @@
 #include "Entities.h"
 #include "Physics.h"
 #include "Types.h"
-#include "Utilities.h"
 #include "World.h"
 
 namespace Constants
@@ -16,12 +15,6 @@ namespace Constants
 
 	static constexpr StartPositionMode UNIT_START_POSITION_MODE =
 		StartPositionMode::Random;
-
-	static constexpr float ENTITY_DISTRIBUTION[NUM_ENTITY_TYPES] =
-	{ 0.5f, 0.5f, 0.0f, 0.0f };
-
-	static_assert(sums_to<float, NUM_ENTITY_TYPES>(1.0f, ENTITY_DISTRIBUTION),
-		"ENTITY_DISTRIBUTION must sum to 1.0f");
 
 } // End of Constants namespace
 
