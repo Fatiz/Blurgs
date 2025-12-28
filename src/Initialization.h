@@ -6,7 +6,6 @@
 #include "Entities.h"
 #include "Physics.h"
 #include "Types.h"
-#include "Utilities.h"
 #include "World.h"
 
 namespace Constants
@@ -16,15 +15,6 @@ namespace Constants
 
 	static constexpr StartPositionMode UNIT_START_POSITION_MODE =
 		StartPositionMode::Random;
-
-	static constexpr float ENTITY_DISTRIBUTION[NUM_ENTITY_TYPES] =
-	{ 0.5f, 0.5f, 0.0f, 0.0f };
-
-	static_assert(sums_to<float, NUM_ENTITY_TYPES>(1.0f, ENTITY_DISTRIBUTION),
-		"ENTITY_DISTRIBUTION must sum to 1.0f");
-
-	static constexpr Vector2 CENTER_POSITION =
-		{ SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f };
 
 } // End of Constants namespace
 
@@ -51,11 +41,13 @@ void initialize_entities(Entities& entities)
 	{
 		if (Constants::CENTRAL_GREY_HOLE && i == 0)
 		{
-			entities.x_positions[0] = Constants::CENTER_POSITION.x;
-			entities.y_positions[0] = Constants::CENTER_POSITION.y;
+			entities.x_positions[0] = Constants::CENTER_X;
+			entities.y_positions[0] = Constants::CENTER_Y;
+			entities.z_positions[0] = Constants::CENTER_Z;
 
 			entities.x_velocities[0] = 0.0f;
 			entities.y_velocities[0] = 0.0f;
+			entities.z_velocities[0] = 0.0f;
 
 			entities.entity_types[0] = Entity::GreyHole;
 
@@ -78,11 +70,15 @@ void initialize_entities(Entities& entities)
 		const float radius = Constants::RADIUS[idx(entity_type)];
 		entities.x_positions[i] = static_cast<float>(
 			GetRandomValue(static_cast<int>(radius),
-				static_cast<int>(Constants::SCREEN_WIDTH - radius)));
+				static_cast<int>(Constants::WORLD_WIDTH - radius)));
 
 		entities.y_positions[i] = static_cast<float>(
 			GetRandomValue(static_cast<int>(radius),
-				static_cast<int>(Constants::SCREEN_HEIGHT - radius)));
+				static_cast<int>(Constants::WORLD_HEIGHT - radius)));
+
+		entities.z_positions[i] = static_cast<float>(
+			GetRandomValue(static_cast<int>(radius),
+				static_cast<int>(Constants::WORLD_DEPTH - radius)));
 
 		entities.x_velocities[i] = static_cast<float>(
 			GetRandomValue(static_cast<int>(-Constants::MAX_INITIAL_SPEED),
@@ -91,6 +87,8 @@ void initialize_entities(Entities& entities)
 		entities.y_velocities[i] = static_cast<float>(
 			GetRandomValue(static_cast<int>(-Constants::MAX_INITIAL_SPEED),
 				static_cast<int>(Constants::MAX_INITIAL_SPEED)));
+
+		entities.z_velocities[i] = 0.0f;
 	}
 }
 

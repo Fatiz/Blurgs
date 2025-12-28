@@ -15,6 +15,7 @@ add_executable(Blurgs
   "src/main.cpp"
 
   "src/Attraction.cpp"
+  "src/Camera.cpp"
   "src/Physics.cpp"
   "src/Rendering.cpp"
   "src/Temperature.cpp"
@@ -25,6 +26,7 @@ set_property(TARGET Blurgs PROPERTY CXX_EXTENSIONS OFF)
 
 set(HEADER_FILES
   "src/Attraction.h"
+  "src/Camera.h"
   "src/Constants.h"
   "src/CudaUtilities.h"
   "src/Entities.h"
@@ -39,6 +41,8 @@ set(HEADER_FILES
   "src/World.h"
 )
 set_source_files_properties(${HEADER_FILES} PROPERTIES HEADER_FILE_ONLY TRUE)
+
+file(COPY ${CMAKE_SOURCE_DIR}/resources DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 
 include(FetchContent)
 

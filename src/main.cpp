@@ -1,5 +1,9 @@
 #include <cstdlib>
 
+#include "raylib.h"
+#include "raymath.h"
+
+#include "Camera.h"
 #include "Entities.h"
 #include "Initialization.h"
 #include "Parameters.h"
@@ -12,6 +16,7 @@ int main(void)
 	Entities entities;
 	Parameters parameters;
 	SystemProperties properties;
+	Camera camera = create_camera();
 
 	initialize_entities(entities);
 
@@ -20,11 +25,20 @@ int main(void)
 	{
 		rl::FrameScope frame;
 
-		const float delta_time = rl::frame_time();
-		properties = advance_entities(entities, parameters, delta_time);
+		properties = advance_entities(entities, parameters, rl::frame_time());
 		hud.update(properties);
 
-		render_entities(entities);
+		if (Constants::ENABLE_3D)
+		{
+			rl::CameraScope scene(camera);
+			render_wireframe();
+			render_entities_3d(entities);
+		}
+		else
+		{
+			render_entities_2d(entities);
+		}
+
 		render_hud(hud);
 	}
 	return EXIT_SUCCESS;
