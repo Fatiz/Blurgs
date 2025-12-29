@@ -17,7 +17,8 @@ void update_constants(const Parameters& params)
 		cudaMemcpyToSymbol(
 			c_attraction,
 			params.get_attractions_array(),
-			NUM_ENTITY_TYPES * NUM_ENTITY_TYPES * sizeof(float)),
+			static_cast<unsigned long long>(NUM_ENTITY_TYPES *
+				NUM_ENTITY_TYPES) * sizeof(float)),
 		"cudaMemcpyToSymbol c_attraction failed.");
 
 	cuda_check(
