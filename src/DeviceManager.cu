@@ -3,6 +3,7 @@
 #include <cuda_runtime.h>
 
 #include "CudaUtilities.h"
+#include "DeviceDump.h"
 #include "Physics.h"
 #include "World.h"
 
@@ -115,6 +116,7 @@ DeviceManager::DeviceManager()
 
 DeviceManager::~DeviceManager()
 {
+	dump_buffers();
 	free_device_memory();
 }
 

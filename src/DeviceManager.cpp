@@ -28,6 +28,11 @@ void DeviceManager::zero_deltas()
 	// We don't currently do any device management in the CPU case.
 }
 
+void DeviceManager::dump_buffers() const
+{
+	// We don't currently do any device management in the CPU case.
+}
+
 void DeviceManager::update_types(const Entities& types)
 {
 	// We don't currently do any device management in the CPU case.

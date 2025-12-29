@@ -15,6 +15,7 @@ set(BLURGS_COMMON_SOURCES
   src/main.cpp
 
   src/Camera.cpp
+  src/DeviceDump.cpp
   src/Rendering.cpp
   src/Temperature.cpp
 )
@@ -43,6 +44,7 @@ set(BLURGS_HEADERS
   src/Attraction.h
   src/Camera.h
   src/CudaUtilities.h
+  src/DeviceDump.h
   src/DeviceManager.h
   src/Entities.h
   src/Hud.h

@@ -12,6 +12,8 @@ public:
 	DeviceManager();
 	~DeviceManager();
 
+	void dump_buffers() const;
+
 	void zero_deltas();
 
 	void update_types(const Entities& types);
