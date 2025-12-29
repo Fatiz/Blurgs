@@ -3,8 +3,6 @@
 
 #include <memory>
 
-#include "raylib.h"
-
 #include "Types.h"
 #include "World.h"
 

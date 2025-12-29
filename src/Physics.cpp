@@ -10,66 +10,37 @@
 #include "Types.h"
 #include "World.h"
 
-static constexpr int float_to_grid_scale(float v)
-{
-	return (v >= 0.0f)
-		? (int)(v * Constants::COLLISION_GRID_SCALE + 0.5f)
-		: (int)(v * Constants::COLLISION_GRID_SCALE - 0.5f);
-}
-
-constexpr int WORLD_WIDTH_GS = float_to_grid_scale(Constants::WORLD_WIDTH);
-constexpr int WORLD_HEIGHT_GS = float_to_grid_scale(Constants::WORLD_HEIGHT);
-constexpr int WORLD_DEPTH_GS = float_to_grid_scale(Constants::WORLD_DEPTH);
-
-constexpr int UNIT_RADIUS_GS = float_to_grid_scale(Constants::UNIT_RADIUS);
-
-static_assert(WORLD_WIDTH_GS > 0 && WORLD_HEIGHT_GS > 0 && UNIT_RADIUS_GS > 0,
-	"Arena and unit radius must be positive.");
-
-constexpr int CELL_SIZE_GS = 2 * UNIT_RADIUS_GS;
-
-constexpr int NUM_CELLS_X =
-	(WORLD_WIDTH_GS + CELL_SIZE_GS - 1) / CELL_SIZE_GS;
-
-constexpr int NUM_CELLS_Y =
-	(WORLD_HEIGHT_GS + CELL_SIZE_GS - 1) / CELL_SIZE_GS;
-
-constexpr int NUM_CELLS_Z = (Constants::ENABLE_3D)
-	? (WORLD_DEPTH_GS + CELL_SIZE_GS - 1) / CELL_SIZE_GS
-	: 1;
-
-constexpr int CELL_COUNT = NUM_CELLS_X * NUM_CELLS_Y * NUM_CELLS_Z;
-
-static_assert(NUM_CELLS_X > 0 && NUM_CELLS_Y > 0,
-	"Grid dimensions must be positive.");
-
-static_assert(CELL_COUNT > 0,
-	"Cell count must be positive.");
-
-
 int get_cell_index(float x_pos, float y_pos, float z_pos)
 {
-	int X_GS = float_to_grid_scale(x_pos);
-	int Y_GS = float_to_grid_scale(y_pos);
-	int Z_GS = float_to_grid_scale(z_pos);
+	int X_GS = Constants::float_to_grid_scale(x_pos);
+	int Y_GS = Constants::float_to_grid_scale(y_pos);
+	int Z_GS = Constants::float_to_grid_scale(z_pos);
 
-	int x_cell = X_GS / CELL_SIZE_GS;
-	int y_cell = Y_GS / CELL_SIZE_GS;
-	int z_cell = Z_GS / CELL_SIZE_GS;
+	int x_cell = X_GS / Constants::CELL_SIZE_GS;
+	int y_cell = Y_GS / Constants::CELL_SIZE_GS;
+	int z_cell = Z_GS / Constants::CELL_SIZE_GS;
 
 	x_cell = (x_cell < 0)
 		? 0
-		: (x_cell > NUM_CELLS_X - 1 ? NUM_CELLS_X - 1 : x_cell);
+		: (x_cell > Constants::NUM_CELLS_X - 1
+			? Constants::NUM_CELLS_X - 1
+			: x_cell);
 
 	y_cell = (y_cell < 0)
 		? 0
-		: (y_cell > NUM_CELLS_Y - 1 ? NUM_CELLS_Y - 1 : y_cell);
+		: (y_cell > Constants::NUM_CELLS_Y - 1
+			? Constants::NUM_CELLS_Y - 1
+			: y_cell);
 
 	z_cell = (z_cell < 0)
 		? 0
-		: (z_cell > NUM_CELLS_Z - 1 ? NUM_CELLS_Z - 1 : z_cell);
+		: (z_cell > Constants::NUM_CELLS_Z - 1
+			? Constants::NUM_CELLS_Z - 1
+			: z_cell);
 
-	return x_cell + y_cell * NUM_CELLS_X + z_cell * NUM_CELLS_X * NUM_CELLS_Y;
+	return x_cell
+		+ y_cell * Constants::NUM_CELLS_X
+		+ z_cell * Constants::NUM_CELLS_X * Constants::NUM_CELLS_Y;
 }
 
 void collide_unit_pair(
@@ -156,7 +127,7 @@ void collide_unit_pair(
 
 void resolve_unit_collisions(Entities& units)
 {
-	static std::array<int, CELL_COUNT> head;
+	static std::array<int, Constants::CELL_COUNT> head;
 	static std::array<int, Constants::NUM_ENTITIES>  next;
 
 	head.fill(-1);
@@ -196,14 +167,15 @@ void resolve_unit_collisions(Entities& units)
 	// Interates a few times to make clumps stable
 	for (int it = 0; it < Constants::UNIT_COLLISION_ITERATIONS; ++it)
 	{
-		for (int cz = 0; cz < NUM_CELLS_Z; ++cz)
+		for (int cz = 0; cz < Constants::NUM_CELLS_Z; ++cz)
 		{
-			for (int cy = 0; cy < NUM_CELLS_Y; ++cy)
+			for (int cy = 0; cy < Constants::NUM_CELLS_Y; ++cy)
 			{
-				for (int cx = 0; cx < NUM_CELLS_X; ++cx)
+				for (int cx = 0; cx < Constants::NUM_CELLS_X; ++cx)
 				{
-					int c =
-						cx + cy * NUM_CELLS_X + cz * NUM_CELLS_Y * NUM_CELLS_Z;
+					int c = cx
+						+ cy * Constants::NUM_CELLS_X
+						+ cz * Constants::NUM_CELLS_Y * Constants::NUM_CELLS_Z;
 
 					for (int a = head[c]; a != -1; a = next[a])
 					{
@@ -223,28 +195,30 @@ void resolve_unit_collisions(Entities& units)
 					}
 
 					// Neighbor subset
-					if (cx + 1 < NUM_CELLS_X)
+					if (cx + 1 < Constants::NUM_CELLS_X)
 					{
 						resolve_between_cells(
-							c, (cx + 1) + cy * NUM_CELLS_X);
+							c, (cx + 1) + cy * Constants::NUM_CELLS_X);
 					}
 
-					if (cy + 1 < NUM_CELLS_Y)
+					if (cy + 1 < Constants::NUM_CELLS_Y)
 					{
 						resolve_between_cells(
-							c, cx + (cy + 1) * NUM_CELLS_X);
+							c, cx + (cy + 1) * Constants::NUM_CELLS_X);
 					}
 
-					if (cx + 1 < NUM_CELLS_X && cy + 1 < NUM_CELLS_Y)
+					if (cx + 1 < Constants::NUM_CELLS_X
+						&& cy + 1 < Constants::NUM_CELLS_Y)
 					{
 						resolve_between_cells(
-							c, (cx + 1) + (cy + 1) * NUM_CELLS_X);
+							c, (cx + 1) + (cy + 1) * Constants::NUM_CELLS_X);
 					}
 
-					if (cx - 1 >= 0 && cy + 1 < NUM_CELLS_Y)
+					if (cx - 1 >= 0
+						&& cy + 1 < Constants::NUM_CELLS_Y)
 					{
 						resolve_between_cells(
-							c, (cx - 1) + (cy + 1) * NUM_CELLS_X);
+							c, (cx - 1) + (cy + 1) * Constants::NUM_CELLS_X);
 					}
 				}
 			}
