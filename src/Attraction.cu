@@ -123,7 +123,7 @@ void resolve_attraction(
 	switch (Constants::ATTRACTION_KERNEL)
 	{
 	case AttractionKernel::Naive:
-		naive_attraction_kernel << <blocks, threads >> > (
+		naive_attraction_kernel <<<blocks, threads>>> (
 			device_manager.d_pos_x,
 			device_manager.d_pos_y,
 			device_manager.d_pos_z,
@@ -141,5 +141,6 @@ void resolve_attraction(
 	cuda_check(cudaGetLastError(), "Kernel launch failed");
 	cuda_check(cudaDeviceSynchronize(), "Kernel execution failed");
 
+	//todo: Remove
 	device_manager.get_velocities(entities);
 }

@@ -15,7 +15,6 @@ set(BLURGS_COMMON_SOURCES
   src/main.cpp
 
   src/Camera.cpp
-  src/Physics.cpp
   src/Rendering.cpp
   src/Temperature.cpp
 )
@@ -23,11 +22,13 @@ set(BLURGS_COMMON_SOURCES
 set(BLURGS_CPU_SOURCES
   src/Attraction.cpp
   src/DeviceManager.cpp
+  src/Physics.cpp
 )
 
 set(BLURGS_CUDA_SOURCES
   src/Attraction.cu
   src/DeviceManager.cu
+  src/Physics.cu
 )
 set_source_files_properties(${BLURGS_CUDA_SOURCES} PROPERTIES LANGUAGE CUDA)
 
