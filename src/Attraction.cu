@@ -26,7 +26,7 @@ void update_constants(const Parameters& params)
 			c_max_d2,
 			Constants::MAX_SQUARE_ATTRACTION_DISTANCE,
 			NUM_ENTITY_TYPES * sizeof(float)),
-		"cudaMemcpyToSymbol c_max_d2.");
+		"cudaMemcpyToSymbol c_max_d2 failed.");
 
 	float min_eps = Constants::MINIMUM_SQUARE_DISTANCE_EPSILON;
 	cuda_check(
@@ -34,7 +34,7 @@ void update_constants(const Parameters& params)
 			c_min_d2_eps,
 			&min_eps,
 			sizeof(float)),
-		"cudaMemcpyToSymbol c_min_d2_eps.");
+		"cudaMemcpyToSymbol c_min_d2_eps failed.");
 
 	attraction_constants_initialized = true;
 }
