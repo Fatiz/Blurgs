@@ -5,18 +5,13 @@
 
 #include <cuda_runtime.h>
 
-#include "ThrustWarning.h"
-THRUST_MSVC_WARNINGS_PUSH
-#include <thrust/device_ptr.h>
-#include <thrust/transform_reduce.h>
-#include <thrust/iterator/counting_iterator.h>
-THRUST_MSVC_WARNINGS_POP
-
 #include "Attraction.h"
 #include "CudaUtilities.h"
 #include "Temperature.h"
 #include "Types.h"
 #include "World.h"
+
+#include "kernels/sum_square_velocity.cuh"
 
 bool physics_constants_initialized = false;
 __constant__ float c_x_min;
@@ -99,40 +94,6 @@ void initialize_physics_constants()
 		"cudaMemcpyToSymbol c_restitution failed.");
 
 	physics_constants_initialized = true;
-}
-
-struct SquareVelocityFunctor
-{
-	const float* vx;
-	const float* vy;
-	const float* vz;
-
-	__host__ __device__
-	double operator()(int i) const
-	{
-		double x = static_cast<double>(vx[i]);
-		double y = static_cast<double>(vy[i]);
-		double z = static_cast<double>(vz[i]);
-		return x * x + y * y + z * z;
-	}
-};
-
-float calculate_temperature(
-	const float* d_vel_x,
-	const float* d_vel_y,
-	const float* d_vel_z,
-	int N)
-{
-	auto first = thrust::make_counting_iterator<int>(0);
-	auto last = first + N;
-
-	auto sum_square_velocities = thrust::transform_reduce(first, last,
-			SquareVelocityFunctor{ d_vel_x, d_vel_y, d_vel_z },
-			0.0,
-			thrust::plus<double>());
-
-	return static_cast<float>(sum_square_velocities)
-		* Constants::TEMPERATURE_PROXY_SCALE;
 }
 
 __global__
@@ -489,11 +450,11 @@ SystemProperties advance_entities(
 		initialize_physics_constants();
 	}
 
-	properties.temperature = calculate_temperature(
+	properties.temperature = sum_square_velocity(
 		device_manager.d_vel_x,
 		device_manager.d_vel_y,
 		device_manager.d_vel_z,
-		DeviceManager::N);
+		DeviceManager::N) * Constants::TEMPERATURE_PROXY_SCALE;
 
 	resolve_attraction(device_manager, entities, params, delta_time);
 	update_positions(device_manager, delta_time);

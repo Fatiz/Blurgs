@@ -29,6 +29,8 @@ set(BLURGS_CUDA_SOURCES
   src/Attraction.cu
   src/DeviceManager.cu
   src/Physics.cu
+
+  src/kernels/sum_square_velocity.cu
 )
 set_source_files_properties(${BLURGS_CUDA_SOURCES} PROPERTIES LANGUAGE CUDA)
 
@@ -46,10 +48,11 @@ set(BLURGS_HEADERS
   src/Rendering.h
   src/SystemProperties.h
   src/Temperature.h
-  src/ThrustWarning.h
   src/Types.h
   src/Utilities.h
   src/World.h
+  src/kernels/ThrustWarning.h
+  src/kernels/sum_square_velocity.cuh
 )
 set_source_files_properties(${BLURGS_HEADERS} PROPERTIES HEADER_FILE_ONLY TRUE)
 
