@@ -54,6 +54,7 @@ set(BLURGS_HEADERS
   src/World.h
   src/kernels/ThrustWarning.h
   src/kernels/attraction_constants.cuh
+  src/kernels/collision_constants.cuh
   src/kernels/naive_attraction.cuh
   src/kernels/sum_square_velocity.cuh
 )

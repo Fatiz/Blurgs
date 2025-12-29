@@ -11,6 +11,7 @@
 #include "Types.h"
 #include "World.h"
 
+#include "kernels/collision_constants.cuh"
 #include "kernels/sum_square_velocity.cuh"
 
 bool physics_constants_initialized = false;
