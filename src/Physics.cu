@@ -93,19 +93,19 @@ void initialize_physics_constants()
 	cuda_check(cudaMemcpyToSymbol(c_cell_count, &cell_count, sizeof(int)),
 		"cudaMemcpyToSymbol c_cell_count failed.");
 
-	float num_cells_x = Constants::NUM_CELLS_X;
+	int num_cells_x = Constants::NUM_CELLS_X;
 	cuda_check(
-		cudaMemcpyToSymbol(c_num_cells_x, &num_cells_x, sizeof(float)),
+		cudaMemcpyToSymbol(c_num_cells_x, &num_cells_x, sizeof(int)),
 		"cudaMemcpyToSymbol c_num_cells_x failed.");
 
-	float num_cells_y = Constants::NUM_CELLS_Y;
+	int num_cells_y = Constants::NUM_CELLS_Y;
 	cuda_check(
-		cudaMemcpyToSymbol(c_num_cells_y, &num_cells_y, sizeof(float)),
+		cudaMemcpyToSymbol(c_num_cells_y, &num_cells_y, sizeof(int)),
 		"cudaMemcpyToSymbol c_num_cells_y failed.");
 
-	float num_cells_z = Constants::NUM_CELLS_Z;
+	int num_cells_z = Constants::NUM_CELLS_Z;
 	cuda_check(
-		cudaMemcpyToSymbol(c_num_cells_z, &num_cells_z, sizeof(float)),
+		cudaMemcpyToSymbol(c_num_cells_z, &num_cells_z, sizeof(int)),
 		"cudaMemcpyToSymbol c_num_cells_z failed.");
 
 	float min_d2_collision_epsilon = Constants::MINIMUM_SQUARE_DISTANCE_EPSILON;
@@ -118,7 +118,7 @@ void initialize_physics_constants()
 	cuda_check(
 		cudaMemcpyToSymbol(c_collidable,
 			Constants::COLLIDABLE,
-			sizeof(bool*) * NUM_ENTITY_TYPES),
+			sizeof(bool) * NUM_ENTITY_TYPES),
 		"cudaMemcpyToSymbol c_collidable failed.");
 
 	physics_constants_initialized = true;
@@ -220,18 +220,17 @@ SystemProperties advance_entities(
 	const Parameters& params,
 	float delta_time)
 {
-	SystemProperties properties;
-
 	if (!physics_constants_initialized)
 	{
 		initialize_physics_constants();
 	}
-
-	properties.temperature = sum_square_velocity(
+	
+	SystemProperties properties;
+	properties.temperature = static_cast<float>(sum_square_velocity(
 		device_manager.d_vel_x,
 		device_manager.d_vel_y,
 		device_manager.d_vel_z,
-		DeviceManager::N) * Constants::TEMPERATURE_PROXY_SCALE;
+		DeviceManager::N)) * Constants::TEMPERATURE_PROXY_SCALE;
 
 	resolve_attraction(device_manager, entities, params, delta_time);
 	update_positions(device_manager, delta_time);
