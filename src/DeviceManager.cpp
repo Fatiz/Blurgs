@@ -17,6 +17,7 @@ void DeviceManager::allocate_device_memory()
 {
 	// We don't currently do any device management in the CPU case.
 }
+
 void DeviceManager::free_device_memory()
 {
 	// We don't currently do any device management in the CPU case.
