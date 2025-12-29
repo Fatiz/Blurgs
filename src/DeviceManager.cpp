@@ -23,6 +23,11 @@ void DeviceManager::free_device_memory()
 	// We don't currently do any device management in the CPU case.
 }
 
+void DeviceManager::zero_deltas()
+{
+	// We don't currently do any device management in the CPU case.
+}
+
 void DeviceManager::update_types(const Entities& types)
 {
 	// We don't currently do any device management in the CPU case.
