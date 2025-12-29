@@ -1,8 +1,6 @@
 #ifndef COLLISION_CONSTANTS_H
 #define COLLISION_CONSTANTS_H
 
-#include <cuda_runtime.h>
-
 extern __constant__ float c_x_min;
 extern __constant__ float c_y_min;
 extern __constant__ float c_z_min;
