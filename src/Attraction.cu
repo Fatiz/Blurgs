@@ -6,6 +6,8 @@
 #include "DeviceManager.h"
 #include "Physics.h"
 
+#include "kernels/attraction_constants.cuh"
+
 bool attraction_constants_initialized = false;
 __constant__ float c_max_d2[NUM_ENTITY_TYPES];
 __constant__ float c_attraction[NUM_ENTITY_TYPES][NUM_ENTITY_TYPES];
