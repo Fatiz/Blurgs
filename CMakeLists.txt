@@ -29,6 +29,7 @@ set(BLURGS_CUDA_SOURCES
   src/Attraction.cu
   src/DeviceManager.cu
 )
+set_source_files_properties(${BLURGS_CUDA_SOURCES} PROPERTIES LANGUAGE CUDA)
 
 set(BLURGS_HEADERS
   src/Attraction.h
