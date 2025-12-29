@@ -44,6 +44,7 @@ set(BLURGS_HEADERS
   src/Rendering.h
   src/SystemProperties.h
   src/Temperature.h
+  src/ThrustWarning.h
   src/Types.h
   src/Utilities.h
   src/World.h
