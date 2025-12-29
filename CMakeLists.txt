@@ -30,6 +30,7 @@ set(BLURGS_CUDA_SOURCES
   src/DeviceManager.cu
   src/Physics.cu
 
+  src/kernels/collision_deltas.cu
   src/kernels/naive_attraction.cu
   src/kernels/sum_square_velocity.cu
   src/kernels/update_positions.cu
@@ -56,6 +57,7 @@ set(BLURGS_HEADERS
   src/kernels/ThrustWarning.h
   src/kernels/attraction_constants.cuh
   src/kernels/collision_constants.cuh
+  src/kernels/collision_deltas.cuh
   src/kernels/naive_attraction.cuh
   src/kernels/sum_square_velocity.cuh
   src/kernels/update_positions.cuh
@@ -111,3 +113,7 @@ if (ENABLE_CUDA)
 endif()
 
 target_compile_definitions(Blurgs PRIVATE USE_CUDA=$<BOOL:${BLURGS_USE_CUDA}>)
+
+target_compile_options(Blurgs PRIVATE
+  $<$<COMPILE_LANGUAGE:CUDA>:--expt-relaxed-constexpr>
+)

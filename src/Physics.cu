@@ -12,6 +12,7 @@
 #include "World.h"
 
 #include "kernels/collision_constants.cuh"
+#include "kernels/collision_deltas.cuh"
 #include "kernels/sum_square_velocity.cuh"
 #include "kernels/update_positions.cuh"
 
