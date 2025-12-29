@@ -32,6 +32,7 @@ set(BLURGS_CUDA_SOURCES
 
   src/kernels/naive_attraction.cu
   src/kernels/sum_square_velocity.cu
+  src/kernels/update_positions.cu
 )
 set_source_files_properties(${BLURGS_CUDA_SOURCES} PROPERTIES LANGUAGE CUDA)
 
@@ -57,6 +58,7 @@ set(BLURGS_HEADERS
   src/kernels/collision_constants.cuh
   src/kernels/naive_attraction.cuh
   src/kernels/sum_square_velocity.cuh
+  src/kernels/update_positions.cuh
 )
 set_source_files_properties(${BLURGS_HEADERS} PROPERTIES HEADER_FILE_ONLY TRUE)
 
