@@ -3,6 +3,7 @@
 #include <cuda_runtime.h>
 
 #include "CudaUtilities.h"
+#include "Physics.h"
 #include "World.h"
 
 
@@ -65,6 +66,18 @@ void DeviceManager::allocate_device_memory()
 			cudaMalloc(&d_dvel_z, sizeof(float) * DeviceManager::N),
 			"cudaMalloc(d_dvel_z) failed");
 	}
+
+	cuda_check(cudaMalloc(&d_keys, sizeof(int) * DeviceManager::N),
+		"cudaMalloc(d_keys) failed");
+
+	cuda_check(cudaMalloc(&d_indices, sizeof(int) * DeviceManager::N),
+		"cudaMalloc(d_indices) failed");
+
+	cuda_check(cudaMalloc(&d_cell_start, sizeof(int) * Constants::CELL_COUNT),
+		"cudaMalloc(d_cell_start) failed");
+
+	cuda_check(cudaMalloc(&d_cell_end, sizeof(int) * Constants::CELL_COUNT),
+		"cudaMalloc(d_cell_end) failed");
 }
 
 void DeviceManager::free_device_memory()
@@ -88,6 +101,11 @@ void DeviceManager::free_device_memory()
 		cuda_check(cudaFree(d_dpos_z), "cudaFree(d_dpos_z) failed");
 		cuda_check(cudaFree(d_dvel_z), "cudaFree(d_dvel_z) failed");
 	}
+
+	cuda_check(cudaFree(d_keys), "cudaFree(d_keys) failed");
+	cuda_check(cudaFree(d_indices), "cudaFree(d_indices) failed");
+	cuda_check(cudaFree(d_cell_start), "cudaFree(d_cell_start) failed");
+	cuda_check(cudaFree(d_cell_end), "cudaFree(d_cell_end) failed");
 }
 
 DeviceManager::DeviceManager()
@@ -98,6 +116,37 @@ DeviceManager::DeviceManager()
 DeviceManager::~DeviceManager()
 {
 	free_device_memory();
+}
+
+void DeviceManager::zero_deltas()
+{
+	cuda_check(
+		cudaMemset(d_dpos_x, 0, sizeof(float) * N),
+		"cudaMemset(d_dpos_x) failed"
+	);
+	cuda_check(
+		cudaMemset(d_dpos_y, 0, sizeof(float) * N),
+		"cudaMemset(d_dpos_y) failed"
+	);
+	cuda_check(
+		cudaMemset(d_dvel_x, 0, sizeof(float) * N),
+		"cudaMemset(d_dvel_x) failed"
+	);
+	cuda_check(
+		cudaMemset(d_dvel_y, 0, sizeof(float) * N),
+		"cudaMemset(d_dvel_y) failed"
+	);
+	if (Constants::ENABLE_3D)
+	{
+		cuda_check(
+			cudaMemset(d_dpos_z, 0, sizeof(float) * N),
+			"cudaMemset(d_dpos_z) failed"
+		);
+		cuda_check(
+			cudaMemset(d_dvel_z, 0, sizeof(float) * N),
+			"cudaMemset(d_dvel_z) failed"
+		);
+	}
 }
 
 void DeviceManager::update_types(const Entities& entities)

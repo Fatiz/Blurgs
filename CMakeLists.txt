@@ -30,7 +30,9 @@ set(BLURGS_CUDA_SOURCES
   src/DeviceManager.cu
   src/Physics.cu
 
-  src/kernels/collision_deltas.cu
+  src/kernels/apply_deltas.cu
+  src/kernels/cell_sort.cu
+  src/kernels/collide_neighbours.cu
   src/kernels/naive_attraction.cu
   src/kernels/sum_square_velocity.cu
   src/kernels/update_positions.cu
@@ -55,7 +57,10 @@ set(BLURGS_HEADERS
   src/Utilities.h
   src/World.h
   src/kernels/ThrustWarning.h
+  src/kernels/apply_deltas.cuh
   src/kernels/attraction_constants.cuh
+  src/kernels/cell_sort.cuh
+  src/kernels/collide_neighbours.cuh
   src/kernels/collision_constants.cuh
   src/kernels/collision_deltas.cuh
   src/kernels/naive_attraction.cuh

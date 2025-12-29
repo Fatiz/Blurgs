@@ -12,6 +12,8 @@ public:
 	DeviceManager();
 	~DeviceManager();
 
+	void zero_deltas();
+
 	void update_types(const Entities& types);
 	void update_positions(const Entities& entities);
 	void update_velocities(const Entities& entities);
@@ -21,6 +23,8 @@ public:
 
 	void get_velocities(Entities& entities) const;
 	void get_velocities(float* vel_x, float* vel_y, float* vel_z) const;
+
+	uint8_t* d_types;
 
 	float* d_pos_x;
 	float* d_pos_y;
@@ -38,7 +42,10 @@ public:
 	float* d_dvel_y;
 	float* d_dvel_z;
 
-	uint8_t* d_types;
+	int* d_keys;
+	int* d_indices;
+	int* d_cell_start;
+	int* d_cell_end;
 
 	static constexpr int N = Constants::NUM_ENTITIES;
 
