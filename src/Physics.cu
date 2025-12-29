@@ -22,8 +22,17 @@ __constant__ float c_z_min;
 __constant__ float c_x_max;
 __constant__ float c_y_max;
 __constant__ float c_z_max;
+
+__constant__ int c_num_cells_x;
+__constant__ int c_num_cells_y;
+__constant__ int c_num_cells_z;
+__constant__ int c_cell_count;
+__constant__ int c_cell_size_gs;
+
+__constant__ float c_unit_radius;
 __constant__ float c_restitution;
 __constant__ float c_friction_factor;
+__constant__ float c_min_d2_collision_epsilon;
 
 void initialize_physics_constants()
 {
@@ -34,66 +43,72 @@ void initialize_physics_constants()
 	float y_max = Constants::WORLD_HEIGHT - Constants::UNIT_RADIUS;
 	float z_max = Constants::WORLD_DEPTH - Constants::UNIT_RADIUS;
 
-	cuda_check(
-		cudaMemcpyToSymbol(
-			c_x_min,
-			&x_min,
-			sizeof(float)),
+	cuda_check(cudaMemcpyToSymbol(c_x_min, &x_min, sizeof(float)),
 		"cudaMemcpyToSymbol c_c_x_min failed.");
 
-	cuda_check(
-		cudaMemcpyToSymbol(
-			c_y_min,
-			&y_min,
-			sizeof(float)),
+	cuda_check(cudaMemcpyToSymbol(c_y_min, &y_min, sizeof(float)),
 		"cudaMemcpyToSymbol c_y_min failed.");
 
-	cuda_check(
-		cudaMemcpyToSymbol(
-			c_x_max,
-			&x_max,
-			sizeof(float)),
+	cuda_check(cudaMemcpyToSymbol(c_x_max, &x_max, sizeof(float)),
 		"cudaMemcpyToSymbol c_x_max failed.");
 
-	cuda_check(
-		cudaMemcpyToSymbol(
-			c_y_max,
-			&y_max,
-			sizeof(float)),
+	cuda_check(cudaMemcpyToSymbol(c_y_max, &y_max, sizeof(float)),
 		"cudaMemcpyToSymbol c_y_max failed.");
 
 	if (Constants::ENABLE_3D)
 	{
-		cuda_check(
-			cudaMemcpyToSymbol(
-				c_z_min,
-				&z_min,
-				sizeof(float)),
+		cuda_check(cudaMemcpyToSymbol(c_z_min, &z_min, sizeof(float)),
 			"cudaMemcpyToSymbol c_z_min failed.");
 
-		cuda_check(
-			cudaMemcpyToSymbol(
-				c_z_max,
-				&z_max,
-				sizeof(float)),
+		cuda_check(cudaMemcpyToSymbol(c_z_max, &z_max, sizeof(float)),
 			"cudaMemcpyToSymbol c_z_max failed.");
 	}
 
 	float friction_factor = 1.0f - Constants::WALL_FRICTION;
 	cuda_check(
-		cudaMemcpyToSymbol(
-			c_friction_factor,
-			&friction_factor,
-			sizeof(float)),
+		cudaMemcpyToSymbol(c_friction_factor, &friction_factor, sizeof(float)),
 		"cudaMemcpyToSymbol c_friction failed.");
 
 	float restitution = Constants::RESTITUTION;
 	cuda_check(
-		cudaMemcpyToSymbol(
-			c_restitution,
-			&restitution,
-			sizeof(float)),
+		cudaMemcpyToSymbol(c_restitution, &restitution, sizeof(float)),
 		"cudaMemcpyToSymbol c_restitution failed.");
+
+	float unit_radius = Constants::UNIT_RADIUS;
+	cuda_check(
+		cudaMemcpyToSymbol(c_unit_radius, &unit_radius, sizeof(float)),
+		"cudaMemcpyToSymbol c_unit_radius failed.");
+
+	int cell_size_gs = Constants::CELL_SIZE_GS;
+	cuda_check(
+		cudaMemcpyToSymbol(c_cell_size_gs, &cell_size_gs, sizeof(int)),
+		"cudaMemcpyToSymbol c_cell_size_gs failed.");
+
+	int cell_count = Constants::CELL_COUNT;
+	cuda_check(cudaMemcpyToSymbol(c_cell_count, &cell_count, sizeof(int)),
+		"cudaMemcpyToSymbol c_cell_count failed.");
+
+	float num_cells_x = Constants::NUM_CELLS_X;
+	cuda_check(
+		cudaMemcpyToSymbol(c_num_cells_x, &num_cells_x, sizeof(float)),
+		"cudaMemcpyToSymbol c_num_cells_x failed.");
+
+	float num_cells_y = Constants::NUM_CELLS_Y;
+	cuda_check(
+		cudaMemcpyToSymbol(c_num_cells_y, &num_cells_y, sizeof(float)),
+		"cudaMemcpyToSymbol c_num_cells_y failed.");
+
+	float num_cells_z = Constants::NUM_CELLS_Z;
+	cuda_check(
+		cudaMemcpyToSymbol(c_num_cells_z, &num_cells_z, sizeof(float)),
+		"cudaMemcpyToSymbol c_num_cells_z failed.");
+
+	float min_d2_collision_epsilon = Constants::MINIMUM_SQUARE_DISTANCE_EPSILON;
+	cuda_check(
+		cudaMemcpyToSymbol(c_min_d2_collision_epsilon,
+			&min_d2_collision_epsilon,
+			sizeof(float)),
+		"cudaMemcpyToSymbol c_min_d2_collision_epsilon failed.");
 
 	physics_constants_initialized = true;
 }
