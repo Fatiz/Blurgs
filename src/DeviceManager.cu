@@ -118,6 +118,7 @@ DeviceManager::~DeviceManager()
 	free_device_memory();
 }
 
+/// @note If performance matters, zero inside the kernel.
 void DeviceManager::zero_deltas()
 {
 	cuda_check(

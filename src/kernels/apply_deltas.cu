@@ -30,4 +30,12 @@ __global__ void apply_deltas(
     vel_x[i] += dvel_x[i];
     vel_y[i] += dvel_y[i];
     vel_z[i] += dvel_z[i];
+
+	dpos_x[i] = 0.0f;
+	dpos_y[i] = 0.0f;
+	dpos_z[i] = 0.0f;
+
+	dvel_x[i] = 0.0f;
+	dvel_y[i] = 0.0f;
+	dvel_z[i] = 0.0f;
 }
