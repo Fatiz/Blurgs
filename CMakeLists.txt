@@ -60,6 +60,9 @@ add_executable(Blurgs
 set_property(TARGET Blurgs PROPERTY CXX_STANDARD 17)
 set_property(TARGET Blurgs PROPERTY CXX_STANDARD_REQUIRED ON)
 set_property(TARGET Blurgs PROPERTY CXX_EXTENSIONS OFF)
+target_compile_options(Blurgs PRIVATE
+  $<$<COMPILE_LANGUAGE:CUDA>:-Xcompiler=/Zc:preprocessor>
+)
 
 file(COPY ${CMAKE_SOURCE_DIR}/resources DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 
