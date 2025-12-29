@@ -18,6 +18,89 @@ THRUST_MSVC_WARNINGS_POP
 #include "Types.h"
 #include "World.h"
 
+bool physics_constants_initialized = false;
+__constant__ float c_x_min;
+__constant__ float c_y_min;
+__constant__ float c_z_min;
+__constant__ float c_x_max;
+__constant__ float c_y_max;
+__constant__ float c_z_max;
+__constant__ float c_restitution;
+__constant__ float c_friction_factor;
+
+void initialize_physics_constants()
+{
+	float x_min = Constants::UNIT_RADIUS;
+	float y_min = Constants::UNIT_RADIUS;
+	float z_min = Constants::UNIT_RADIUS;
+	float x_max = Constants::WORLD_WIDTH - Constants::UNIT_RADIUS;
+	float y_max = Constants::WORLD_HEIGHT - Constants::UNIT_RADIUS;
+	float z_max = Constants::WORLD_DEPTH - Constants::UNIT_RADIUS;
+
+	cuda_check(
+		cudaMemcpyToSymbol(
+			c_x_min,
+			&x_min,
+			sizeof(float)),
+		"cudaMemcpyToSymbol c_c_x_min failed.");
+
+	cuda_check(
+		cudaMemcpyToSymbol(
+			c_y_min,
+			&y_min,
+			sizeof(float)),
+		"cudaMemcpyToSymbol c_y_min failed.");
+
+	cuda_check(
+		cudaMemcpyToSymbol(
+			c_x_max,
+			&x_max,
+			sizeof(float)),
+		"cudaMemcpyToSymbol c_x_max failed.");
+
+	cuda_check(
+		cudaMemcpyToSymbol(
+			c_y_max,
+			&y_max,
+			sizeof(float)),
+		"cudaMemcpyToSymbol c_y_max failed.");
+
+	if (Constants::ENABLE_3D)
+	{
+		cuda_check(
+			cudaMemcpyToSymbol(
+				c_z_min,
+				&z_min,
+				sizeof(float)),
+			"cudaMemcpyToSymbol c_z_min failed.");
+
+		cuda_check(
+			cudaMemcpyToSymbol(
+				c_z_max,
+				&z_max,
+				sizeof(float)),
+			"cudaMemcpyToSymbol c_z_max failed.");
+	}
+
+	float friction_factor = 1.0f - Constants::WALL_FRICTION;
+	cuda_check(
+		cudaMemcpyToSymbol(
+			c_friction_factor,
+			&friction_factor,
+			sizeof(float)),
+		"cudaMemcpyToSymbol c_friction failed.");
+
+	float restitution = Constants::RESTITUTION;
+	cuda_check(
+		cudaMemcpyToSymbol(
+			c_restitution,
+			&restitution,
+			sizeof(float)),
+		"cudaMemcpyToSymbol c_restitution failed.");
+
+	physics_constants_initialized = true;
+}
+
 struct SquareVelocityFunctor
 {
 	const float* vx;
@@ -54,9 +137,9 @@ float calculate_temperature(
 
 __global__
 void update_positions_kernel(
-	const float* d_vel_x,
-	const float* d_vel_y,
-	const float* d_vel_z,
+	float* d_vel_x,
+	float* d_vel_y,
+	float* d_vel_z,
 	float* d_pos_x,
 	float* d_pos_y,
 	float* d_pos_z,
@@ -64,12 +147,100 @@ void update_positions_kernel(
 	float dt)
 {
 	int i = blockIdx.x * blockDim.x + threadIdx.x;
-	if (i < N)
+	if (i >= N)
 	{
-		d_pos_x[i] = fmaf(d_vel_x[i], dt, d_pos_x[i]);
-		d_pos_y[i] = fmaf(d_vel_y[i], dt, d_pos_y[i]);
-		d_pos_z[i] = fmaf(d_vel_z[i], dt, d_pos_z[i]);
+		return;
 	}
+
+	float pos_x = 0.0f;
+	float pos_y = 0.0f;
+	float pos_z = 0.0f;
+
+	float vel_x = d_vel_x[i];
+	float vel_y = d_vel_y[i];
+	float vel_z = d_vel_z[i];
+
+	pos_x = fmaf(vel_x, dt, d_pos_x[i]);
+	pos_y = fmaf(vel_y, dt, d_pos_y[i]);
+	pos_z = fmaf(vel_z, dt, d_pos_z[i]);
+
+	if (pos_x < c_x_min)
+	{
+		pos_x = c_x_min;
+
+		if (vel_x < 0.0f)
+		{
+			vel_x = -vel_x * c_restitution;
+		}
+		vel_y *= c_friction_factor;
+		vel_z *= c_friction_factor;
+	}
+	else if (pos_x > c_x_max)
+	{
+		pos_x = c_x_max;
+
+		if (vel_x > 0.0f)
+		{
+			vel_x = -vel_x * c_restitution;
+		}
+		vel_y *= c_friction_factor;
+		vel_z *= c_friction_factor;
+	}
+
+	if (pos_y < c_y_min)
+	{
+		pos_y = c_y_min;
+
+		if (vel_y < 0.0f)
+		{
+			vel_y = -vel_y * c_restitution;
+		}
+		vel_x *= c_friction_factor;
+		vel_x *= c_friction_factor;
+	}
+	else if (pos_y > c_y_max)
+	{
+		pos_y = c_y_max;
+
+		if (vel_y > 0.0f)
+		{
+			vel_y = -vel_y * c_restitution;
+		}
+		vel_x *= c_friction_factor;
+		vel_z *= c_friction_factor;
+	}
+
+	// Back wall
+	if (pos_z < c_z_min)
+	{
+		pos_z = c_z_min;
+
+		if (vel_z < 0.0f)
+		{
+			vel_z = -vel_z * c_restitution;
+		}
+		vel_x *= c_friction_factor;
+		vel_y *= c_friction_factor;
+	}
+	else if (pos_z > c_z_max)
+	{
+		pos_z = c_z_max;
+
+		if (vel_z> 0.0f)
+		{
+			vel_z = -vel_z * c_restitution;
+		}
+		vel_x *= c_friction_factor;
+		vel_y *= c_friction_factor;
+	}
+
+	d_pos_x[i] = pos_x;
+	d_pos_y[i] = pos_y;
+	d_pos_z[i] = pos_z;
+
+	d_vel_x[i] = vel_x;
+	d_vel_y[i] = vel_y;
+	d_vel_z[i] = vel_z;
 }
 
 void update_positions(const DeviceManager& device_manager, float dt)
@@ -89,9 +260,9 @@ void update_positions(const DeviceManager& device_manager, float dt)
 	cuda_check(cudaGetLastError(), "update_positions kernel launch failed.");
 }
 
-int get_cell_index(float x_pos, float y_pos, float z_pos)
+int get_cell_index(float pos_x, float y_pos, float z_pos)
 {
-	int X_GS = Constants::float_to_grid_scale(x_pos);
+	int X_GS = Constants::float_to_grid_scale(pos_x);
 	int Y_GS = Constants::float_to_grid_scale(y_pos);
 	int Z_GS = Constants::float_to_grid_scale(z_pos);
 
@@ -123,7 +294,7 @@ int get_cell_index(float x_pos, float y_pos, float z_pos)
 }
 
 void collide_unit_pair(
-	float* x_pos,
+	float* pos_x,
 	float* y_pos,
 	float* z_pos,
 	float* x_vel,
@@ -132,7 +303,7 @@ void collide_unit_pair(
 	int a_idx,
 	int b_idx)
 {
-	float dx = x_pos[b_idx] - x_pos[a_idx];
+	float dx = pos_x[b_idx] - pos_x[a_idx];
 	float dy = y_pos[b_idx] - y_pos[a_idx];
 	float dz = z_pos[b_idx] - z_pos[a_idx];
 
@@ -171,11 +342,11 @@ void collide_unit_pair(
 	float half_pennetration_distance =
 		0.5f * (min_collision_distance - distance);
 
-	x_pos[a_idx] -= normal_x * half_pennetration_distance; 
+	pos_x[a_idx] -= normal_x * half_pennetration_distance; 
 	y_pos[a_idx] -= normal_y * half_pennetration_distance;
 	z_pos[a_idx] -= normal_z * half_pennetration_distance;
 
-	x_pos[b_idx] += normal_x * half_pennetration_distance;
+	pos_x[b_idx] += normal_x * half_pennetration_distance;
 	y_pos[b_idx] += normal_y * half_pennetration_distance;
 	z_pos[b_idx] += normal_z * half_pennetration_distance;
 
@@ -305,98 +476,6 @@ void resolve_unit_collisions(Entities& units)
 	}
 }
 
-void resolve_wall_collision(
-	float& x_pos,
-	float& y_pos,
-	float& z_pos,
-	float& x_vel,
-	float& y_vel,
-	float& z_vel,
-	Entity entity_type)
-{
-	const float entity_radius = Constants::RADIUS[idx(entity_type)];
-
-	const float x_min = entity_radius;
-	const float y_min = entity_radius;
-	const float z_min = entity_radius;
-
-	const float x_max = Constants::WORLD_WIDTH - entity_radius;
-	const float y_max = Constants::WORLD_HEIGHT - entity_radius;
-	const float z_max = Constants::WORLD_DEPTH - entity_radius;
-
-	// Left wall
-	if (x_pos < x_min)
-	{
-		x_pos = x_min;
-
-		if (x_vel < 0.0f)
-		{
-			x_vel = -x_vel * Constants::RESTITUTION;
-		}
-		y_vel *= (1.0f - Constants::WALL_FRICTION);
-		z_vel *= (1.0f - Constants::WALL_FRICTION);
-	}
-	else if (x_pos > x_max)
-	{
-		x_pos = x_max;
-
-		if (x_vel > 0.0f)
-		{
-			x_vel = -x_vel * Constants::RESTITUTION;
-		}
-		y_vel *= (1.0f - Constants::WALL_FRICTION);
-		z_vel *= (1.0f - Constants::WALL_FRICTION);
-	}
-
-	// Bottom wall
-	if (y_pos < y_min)
-	{
-		y_pos = y_min;
-
-		if (y_vel < 0.0f)
-		{
-			y_vel = -y_vel * Constants::RESTITUTION;
-		}
-		x_vel *= (1.0f - Constants::WALL_FRICTION);
-		z_vel *= (1.0f - Constants::WALL_FRICTION);
-	}
-	else if (y_pos > y_max)
-	{
-		y_pos = y_max;
-
-		if (y_vel > 0.0f)
-		{
-			y_vel = -y_vel * Constants::RESTITUTION;
-		}
-		x_vel *= (1.0f - Constants::WALL_FRICTION);
-		z_vel *= (1.0f - Constants::WALL_FRICTION);
-	}
-
-	// Back wall
-	if (z_pos < z_min)
-	{
-		z_pos = z_min;
-
-		if (z_vel < 0.0f)
-		{
-			z_vel = -z_vel * Constants::RESTITUTION;
-		}
-		x_vel *= (1.0f - Constants::WALL_FRICTION);
-		y_vel *= (1.0f - Constants::WALL_FRICTION);
-	}
-	else if (z_pos > z_max)
-	{
-		z_pos = z_max;
-
-		if (z_vel > 0.0f)
-		{
-			z_vel = -z_vel * Constants::RESTITUTION;
-		}
-		x_vel *= (1.0f - Constants::WALL_FRICTION);
-		y_vel *= (1.0f - Constants::WALL_FRICTION);
-	}
-}
-
 SystemProperties advance_entities(
 	DeviceManager& device_manager,
 	Entities& entities,
@@ -404,6 +483,11 @@ SystemProperties advance_entities(
 	float delta_time)
 {
 	SystemProperties properties;
+
+	if (!physics_constants_initialized)
+	{
+		initialize_physics_constants();
+	}
 
 	properties.temperature = calculate_temperature(
 		device_manager.d_vel_x,
@@ -416,19 +500,6 @@ SystemProperties advance_entities(
 
 	device_manager.get_positions(entities);
 	device_manager.get_velocities(entities);
-
-	for (std::size_t i = 0; i < Constants::NUM_ENTITIES; ++i)
-	{
-		resolve_wall_collision(
-			entities.x_positions[i],
-			entities.y_positions[i],
-			entities.z_positions[i],
-			entities.x_velocities[i],
-			entities.y_velocities[i],
-			entities.z_velocities[i],
-			entities.entity_types[i]
-		);
-	}
 
 	resolve_unit_collisions(entities);
 
