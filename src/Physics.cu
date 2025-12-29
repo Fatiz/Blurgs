@@ -147,6 +147,7 @@ void resolve_collisions(DeviceManager& device_manager)
 	constexpr int blocks = (DeviceManager::N + threads - 1) / threads;
 
 	compute_cell_keys<<<blocks, threads>>>(
+		device_manager.d_types,
 		device_manager.d_pos_x,
 		device_manager.d_pos_y,
 		device_manager.d_pos_z,

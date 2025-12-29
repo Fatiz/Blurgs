@@ -2,6 +2,7 @@
 #define CELL_SORT_H
 
 __global__ void compute_cell_keys(
+	const uint8_t* __restrict__ type_id,
     const float* __restrict__ pos_x,
     const float* __restrict__ pos_y,
     const float* __restrict__ pos_z,

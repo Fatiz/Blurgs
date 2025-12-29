@@ -37,6 +37,7 @@ __device__ __forceinline__ int get_cell_index(float px, float py, float pz)
 }
 
 __global__ void compute_cell_keys(
+    const uint8_t* __restrict__ type_id,
     const float* __restrict__ pos_x,
     const float* __restrict__ pos_y,
     const float* __restrict__ pos_z,
@@ -51,7 +52,7 @@ __global__ void compute_cell_keys(
     }
 
     indices[i] = i;
-    keys[i] = c_collidable[i]
+    keys[i] = c_collidable[type_id[i]]
         ? get_cell_index(pos_x[i], pos_y[i], pos_z[i])
         : -1;
 }
