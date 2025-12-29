@@ -86,9 +86,7 @@ target_link_libraries(Blurgs PRIVATE raylib)
 
 include(CheckLanguage)
 
-# Default to CPU implementation
-target_compile_definitions(Blurgs PRIVATE USE_CUDA=0)
-
+set(BLURGS_USE_CUDA OFF)
 if (ENABLE_CUDA)
   check_language(CUDA)
   if (CMAKE_CUDA_COMPILER)
@@ -96,15 +94,17 @@ if (ENABLE_CUDA)
 
     find_package(CUDAToolkit QUIET)
     if (CUDAToolkit_FOUND)
+      set(BLURGS_USE_CUDA ON)
       target_sources(Blurgs PRIVATE ${BLURGS_CUDA_SOURCES})
       set_source_files_properties(${BLURGS_CPU_SOURCES} PROPERTIES HEADER_FILE_ONLY TRUE)
 
       set_property(TARGET Blurgs PROPERTY CUDA_ARCHITECTURES native)
 
-      target_compile_definitions(Blurgs PRIVATE USE_CUDA=1)
       target_link_libraries(Blurgs PRIVATE CUDA::cudart)
       target_include_directories(Blurgs PRIVATE ${CUDAToolkit_INCLUDE_DIRS})
 
     endif()
   endif()
 endif()
+
+target_compile_definitions(Blurgs PRIVATE USE_CUDA=$<BOOL:${BLURGS_USE_CUDA}>)
