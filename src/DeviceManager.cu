@@ -38,19 +38,56 @@ void DeviceManager::allocate_device_memory()
 			cudaMalloc(&d_vel_z, sizeof(float) * DeviceManager::N),
 			"cudaMalloc(d_vel_z) failed");
 	}
+
+	cuda_check(
+		cudaMalloc(&d_dpos_x, sizeof(float) * DeviceManager::N),
+		"cudaMalloc(d_dpos_x) failed");
+
+	cuda_check(
+		cudaMalloc(&d_dpos_y, sizeof(float) * DeviceManager::N),
+		"cudaMalloc(d_dpos_y) failed");
+
+	cuda_check(
+		cudaMalloc(&d_dvel_x, sizeof(float) * DeviceManager::N),
+		"cudaMalloc(d_dvel_x) failed");
+
+	cuda_check(
+		cudaMalloc(&d_dvel_y, sizeof(float) * DeviceManager::N),
+		"cudaMalloc(d_dvel_y) failed");
+
+	if (Constants::ENABLE_3D)
+	{
+		cuda_check(
+			cudaMalloc(&d_dpos_z, sizeof(float) * DeviceManager::N),
+			"cudaMalloc(d_dpos_z) failed");
+
+		cuda_check(
+			cudaMalloc(&d_dvel_z, sizeof(float) * DeviceManager::N),
+			"cudaMalloc(d_dvel_z) failed");
+	}
 }
 
 void DeviceManager::free_device_memory()
 {
+	cuda_check(cudaFree(d_types), "cudaFree(d_types) failed");
+
 	cuda_check(cudaFree(d_pos_x), "cudaFree(d_pos_x) failed");
 	cuda_check(cudaFree(d_pos_y), "cudaFree(d_pos_y) failed");
-	cuda_check(cudaFree(d_pos_z), "cudaFree(d_pos_z) failed");
-
 	cuda_check(cudaFree(d_vel_x), "cudaFree(d_vel_x) failed");
 	cuda_check(cudaFree(d_vel_y), "cudaFree(d_vel_y) failed");
-	cuda_check(cudaFree(d_vel_z), "cudaFree(d_vel_z) failed");
 
-	cuda_check(cudaFree(d_types), "cudaFree(d_types) failed");
+	cuda_check(cudaFree(d_dpos_x), "cudaFree(d_dpos_x) failed");
+	cuda_check(cudaFree(d_dpos_y), "cudaFree(d_dpos_y) failed");
+	cuda_check(cudaFree(d_dvel_x), "cudaFree(d_dvel_x) failed");
+	cuda_check(cudaFree(d_dvel_y), "cudaFree(d_dvel_y) failed");
+
+	if (Constants::ENABLE_3D)
+	{
+		cuda_check(cudaFree(d_pos_z), "cudaFree(d_pos_z) failed");
+		cuda_check(cudaFree(d_vel_z), "cudaFree(d_vel_z) failed");
+		cuda_check(cudaFree(d_dpos_z), "cudaFree(d_dpos_z) failed");
+		cuda_check(cudaFree(d_dvel_z), "cudaFree(d_dvel_z) failed");
+	}
 }
 
 DeviceManager::DeviceManager()

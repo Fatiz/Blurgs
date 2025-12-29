@@ -30,6 +30,14 @@ public:
 	float* d_vel_y;
 	float* d_vel_z;
 
+	float* d_dpos_x;
+	float* d_dpos_y;
+	float* d_dpos_z;
+
+	float* d_dvel_x;
+	float* d_dvel_y;
+	float* d_dvel_z;
+
 	uint8_t* d_types;
 
 	static constexpr int N = Constants::NUM_ENTITIES;
