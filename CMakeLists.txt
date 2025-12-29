@@ -99,10 +99,10 @@ if (ENABLE_CUDA)
       set_source_files_properties(${BLURGS_CPU_SOURCES} PROPERTIES HEADER_FILE_ONLY TRUE)
 
       set_property(TARGET Blurgs PROPERTY CUDA_ARCHITECTURES native)
+      set_property(TARGET Blurgs PROPERTY CUDA_SEPARABLE_COMPILATION ON)
 
       target_link_libraries(Blurgs PRIVATE CUDA::cudart)
       target_include_directories(Blurgs PRIVATE ${CUDAToolkit_INCLUDE_DIRS})
-
     endif()
   endif()
 endif()
