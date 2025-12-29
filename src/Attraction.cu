@@ -11,7 +11,7 @@ __constant__ float c_max_d2[NUM_ENTITY_TYPES];
 __constant__ float c_attraction[NUM_ENTITY_TYPES][NUM_ENTITY_TYPES];
 __constant__ float c_min_d2_eps;
 
-void update_constants(const Parameters& params)
+void update_attraction_constants(const Parameters& params)
 {
 	cuda_check(
 		cudaMemcpyToSymbol(
@@ -114,7 +114,7 @@ void resolve_attraction(
 {
 	if (!attraction_constants_initialized)
 	{
-		update_constants(params);
+		update_attraction_constants(params);
 	}
 
 	constexpr int threads = 256;
