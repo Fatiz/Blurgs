@@ -154,12 +154,14 @@ void resolve_collisions(DeviceManager& device_manager)
 		DeviceManager::N,
 		device_manager.d_keys,
 		device_manager.d_indices);
-
-	cuda_check(cudaGetLastError(), "collision_deltas kernel launch failed.");
+	cuda_check(cudaGetLastError(), "compute_cell_keys launch failed");
+	cuda_check(cudaDeviceSynchronize(), "compute_cell_keys execution failed");
 
 	sort_by_key(device_manager.d_keys,
 		device_manager.d_indices,
 		DeviceManager::N);
+	cuda_check(cudaGetLastError(), "sort_by_key launch failed");
+	cuda_check(cudaDeviceSynchronize(), "sort_by_key execution failed");
 
 	cuda_check(cudaMemset(device_manager.d_cell_start, 0xFF,
 		sizeof(int) * Constants::CELL_COUNT),
@@ -174,8 +176,8 @@ void resolve_collisions(DeviceManager& device_manager)
 		DeviceManager::N,
 		device_manager.d_cell_start,
 		device_manager.d_cell_end);
-
-	device_manager.zero_deltas();
+	cuda_check(cudaGetLastError(), "find_cell_ranges launch failed");
+	cuda_check(cudaDeviceSynchronize(), "find_cell_ranges execution failed");
 
 	for (int it = 0; it < Constants::UNIT_COLLISION_ITERATIONS; ++it)
 	{
@@ -197,6 +199,10 @@ void resolve_collisions(DeviceManager& device_manager)
 			device_manager.d_cell_start,
 			device_manager.d_cell_end,
 			DeviceManager::N);
+		cuda_check(cudaGetLastError(),
+			"collide_sorted_neighbours launch failed");
+		cuda_check(cudaDeviceSynchronize(),
+			"collide_sorted_neighbours execution failed");
 
 		apply_deltas<<<blocks, threads>>>(
 			device_manager.d_pos_x,
@@ -212,6 +218,10 @@ void resolve_collisions(DeviceManager& device_manager)
 			device_manager.d_dvel_y,
 			device_manager.d_dvel_z,
 			DeviceManager::N);
+		cuda_check(cudaGetLastError(),
+			"apply_deltas launch failed");
+		cuda_check(cudaDeviceSynchronize(),
+			"apply_deltas execution failed");
 	}
 }
 
