@@ -1,6 +1,8 @@
 #ifndef CAMERA_H
 #define CAMERA_H
 
+#include "Raylib.h"
+
 #include "Entities.h"
 #include "Parameters.h"
 
