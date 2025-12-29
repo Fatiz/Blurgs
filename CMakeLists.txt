@@ -11,37 +11,53 @@ project("Blurgs")
 
 option(ENABLE_CUDA "Build with CUDA acceleration if available" ON)
 
-add_executable(Blurgs
-  "src/main.cpp"
+set(BLURGS_COMMON_SOURCES
+  src/main.cpp
 
-  "src/Attraction.cpp"
-  "src/Camera.cpp"
-  "src/Physics.cpp"
-  "src/Rendering.cpp"
-  "src/Temperature.cpp"
+  src/Camera.cpp
+  src/Physics.cpp
+  src/Rendering.cpp
+  src/Temperature.cpp
+)
+
+set(BLURGS_CPU_SOURCES
+  src/Attraction.cpp
+  src/DeviceManager.cpp
+)
+
+set(BLURGS_CUDA_SOURCES
+  src/Attraction.cu
+  src/DeviceManager.cu
+)
+
+set(BLURGS_HEADERS
+  src/Attraction.h
+  src/Camera.h
+  src/CudaUtilities.h
+  src/DeviceManager.h
+  src/Entities.h
+  src/Hud.h
+  src/Initialization.h
+  src/Parameters.h
+  src/Physics.h
+  src/RaylibAdapter.h
+  src/Rendering.h
+  src/SystemProperties.h
+  src/Temperature.h
+  src/Types.h
+  src/Utilities.h
+  src/World.h
+)
+set_source_files_properties(${BLURGS_HEADERS} PROPERTIES HEADER_FILE_ONLY TRUE)
+
+add_executable(Blurgs
+  ${BLURGS_COMMON_SOURCES}
+  ${BLURGS_CPU_SOURCES}
+  ${BLURGS_HEADERS}
 )
 set_property(TARGET Blurgs PROPERTY CXX_STANDARD 17)
 set_property(TARGET Blurgs PROPERTY CXX_STANDARD_REQUIRED ON)
 set_property(TARGET Blurgs PROPERTY CXX_EXTENSIONS OFF)
-
-set(HEADER_FILES
-  "src/Attraction.h"
-  "src/Camera.h"
-  "src/Constants.h"
-  "src/CudaUtilities.h"
-  "src/Entities.h"
-  "src/Hud.h"
-  "src/Initialization.h"
-  "src/Parameters.h"
-  "src/Physics.h"
-  "src/RaylibAdapter.h"
-  "src/Rendering.h"
-  "src/Temperature.h"
-  "src/Types.h"
-  "src/Utilities.h"
-  "src/World.h"
-)
-set_source_files_properties(${HEADER_FILES} PROPERTIES HEADER_FILE_ONLY TRUE)
 
 file(COPY ${CMAKE_SOURCE_DIR}/resources DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 
@@ -68,8 +84,8 @@ if (ENABLE_CUDA)
 
     find_package(CUDAToolkit QUIET)
     if (CUDAToolkit_FOUND)
-      set_property(SOURCE "src/Attraction.cpp" PROPERTY HEADER_FILE_ONLY TRUE)
-      target_sources(Blurgs PRIVATE "src/Attraction.cu")
+      target_sources(Blurgs PRIVATE ${BLURGS_CUDA_SOURCES})
+      set_source_files_properties(${BLURGS_CPU_SOURCES} PROPERTIES HEADER_FILE_ONLY TRUE)
 
       target_compile_definitions(Blurgs PRIVATE USE_CUDA=1)
       target_link_libraries(Blurgs PRIVATE CUDA::cudart)

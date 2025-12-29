@@ -1,6 +1,7 @@
 #ifndef ATTRACTION_H
 #define ATTRACTION_H
 
+#include "DeviceManager.h"
 #include "Entities.h"
 #include "Parameters.h"
 
@@ -17,6 +18,7 @@ namespace Constants
 void update_device_constants(const Parameters& params);
 
 void resolve_attraction(
+	const DeviceManager& device_manager,
 	Entities& entities,
 	const Parameters& params,
 	float time_delta);

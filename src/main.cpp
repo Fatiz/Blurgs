@@ -3,6 +3,7 @@
 #include "RaylibAdapter.h"
 
 #include "Camera.h"
+#include "DeviceManager.h"
 #include "Entities.h"
 #include "Initialization.h"
 #include "Parameters.h"
@@ -17,16 +18,25 @@ int main(void)
 	Entities entities;
 	Parameters parameters;
 	SystemProperties properties;
+	DeviceManager device_manager;
 	Camera camera = create_camera();
 
 	initialize_entities(entities);
+	device_manager.update_types(entities);
+	device_manager.update_positions(entities);
+	device_manager.update_velocities(entities);
 
 	WindowScope window("Blurgs");
 	while ( ! window_should_close())
 	{
 		FrameScope frame;
 
-		properties = advance_entities(entities, parameters, frame_time());
+		properties = advance_entities(
+			device_manager,
+			entities,
+			parameters,
+			frame_time());
+
 		hud.update(properties);
 
 		if (Constants::ENABLE_3D)

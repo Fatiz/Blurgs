@@ -175,7 +175,7 @@ void resolve_unit_collisions(Entities& units)
 		head[cell] = i;
 	}
 
-	// Capture units
+	// Capture entities
 	auto resolve_between_cells = [&](int c0, int c1)
 	{
 		for (int a = head[c0]; a != -1; a = next[a])
@@ -202,7 +202,9 @@ void resolve_unit_collisions(Entities& units)
 			{
 				for (int cx = 0; cx < NUM_CELLS_X; ++cx)
 				{
-					int c = cx + cy * NUM_CELLS_X;
+					int c =
+						cx + cy * NUM_CELLS_X + cz * NUM_CELLS_Y * NUM_CELLS_Z;
+
 					for (int a = head[c]; a != -1; a = next[a])
 					{
 						for (int b = next[a]; b != -1; b = next[b])
@@ -343,40 +345,44 @@ void resolve_wall_collision(
 }
 
 SystemProperties advance_entities(
-	Entities& units,
+	DeviceManager& device_manager,
+	Entities& entities,
 	const Parameters& params,
 	float delta_time)
 {
 	SystemProperties properties;
 
-	resolve_attraction(units, params, delta_time);
+	resolve_attraction(device_manager, entities, params, delta_time);
 
 	float sum_square_velocities = 0.0f;
 	for (std::size_t i = 0; i < Constants::NUM_ENTITIES; ++i)
 	{
 		sum_square_velocities +=
-			units.x_velocities[i] * units.x_velocities[i] +
-			units.y_velocities[i] * units.y_velocities[i] +
-			units.z_velocities[i] * units.z_velocities[i];
+			entities.x_velocities[i] * entities.x_velocities[i] +
+			entities.y_velocities[i] * entities.y_velocities[i] +
+			entities.z_velocities[i] * entities.z_velocities[i];
 
-		units.x_positions[i] += units.x_velocities[i] * delta_time;
-		units.y_positions[i] += units.y_velocities[i] * delta_time;
-		units.z_positions[i] += units.z_velocities[i] * delta_time;
+		entities.x_positions[i] += entities.x_velocities[i] * delta_time;
+		entities.y_positions[i] += entities.y_velocities[i] * delta_time;
+		entities.z_positions[i] += entities.z_velocities[i] * delta_time;
 
 		resolve_wall_collision(
-			units.x_positions[i],
-			units.y_positions[i],
-			units.z_positions[i],
-			units.x_velocities[i],
-			units.y_velocities[i],
-			units.z_velocities[i],
-			units.entity_types[i]
+			entities.x_positions[i],
+			entities.y_positions[i],
+			entities.z_positions[i],
+			entities.x_velocities[i],
+			entities.y_velocities[i],
+			entities.z_velocities[i],
+			entities.entity_types[i]
 		);
 	}
 	properties.temperature =
 		sum_square_velocities * Constants::TEMPERATURE_PROXY_SCALE;
 
-	resolve_unit_collisions(units);
+	resolve_unit_collisions(entities);
+
+	device_manager.update_positions(entities);
+	device_manager.update_velocities(entities);
 
 	return properties;
 }

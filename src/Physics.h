@@ -1,6 +1,7 @@
 #ifndef PHYSICS_H
 #define PHYSICS_H
 
+#include "DeviceManager.h"
 #include "Entities.h"
 #include "Parameters.h"
 #include "SystemProperties.h"
@@ -23,7 +24,9 @@ namespace Constants
 
 } // End of Constants namespace
 
-SystemProperties advance_entities(Entities& entities,
+SystemProperties advance_entities(
+	DeviceManager& device_manager,
+	Entities& entities,
 	const Parameters& params,
 	float delta_time);
 

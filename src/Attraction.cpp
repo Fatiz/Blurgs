@@ -45,6 +45,7 @@ void apply_attractor(
 }
 
 void resolve_attraction(
+	const DeviceManager& device_manager,
 	Entities& entities,
 	const Parameters& params,
 	float time_delta)

@@ -3,14 +3,15 @@
 #include <cuda_runtime.h>
 
 #include "CudaUtilities.h"
+#include "DeviceManager.h"
 #include "Physics.h"
 
-bool device_constants_initialized = false;
+bool attraction_constants_initialized = false;
 __constant__ float c_max_d2[NUM_ENTITY_TYPES];
 __constant__ float c_attraction[NUM_ENTITY_TYPES][NUM_ENTITY_TYPES];
 __constant__ float c_min_d2_eps;
 
-void update_device_constants(const Parameters& params)
+void update_constants(const Parameters& params)
 {
 	cuda_check(
 		cudaMemcpyToSymbol(
@@ -34,7 +35,7 @@ void update_device_constants(const Parameters& params)
 			sizeof(float)),
 		"cudaMemcpyToSymbol c_min_d2_eps.");
 
-	device_constants_initialized = true;
+	attraction_constants_initialized = true;
 }
 
 __global__
@@ -105,160 +106,39 @@ void naive_attraction_kernel(
 }
 
 void resolve_attraction(
+	const DeviceManager& device_manager,
 	Entities& entities,
 	const Parameters& params,
 	float time_delta)
 {
-	if (!device_constants_initialized)
+	if (!attraction_constants_initialized)
 	{
-		update_device_constants(params);
+		update_constants(params);
 	}
 
-	const int N = Constants::NUM_ENTITIES;
-
-	float* d_pos_x = nullptr;
-	float* d_pos_y = nullptr;
-	float* d_pos_z = nullptr;
-
-	float* d_vel_x = nullptr;
-	float* d_vel_y = nullptr;
-	float* d_vel_z = nullptr;
-
-	uint8_t* d_type = nullptr;
-
-	cuda_check(
-		cudaMalloc(&d_pos_x, sizeof(float) * N),
-		"cudaMalloc(d_pos_x) failed");
-
-	cuda_check(
-		cudaMalloc(&d_pos_y, sizeof(float) * N),
-		"cudaMalloc(d_pos_y) failed");
-
-	cuda_check(
-		cudaMalloc(&d_pos_z, sizeof(float) * N),
-		"cudaMalloc(d_pos_z) failed");
-
-	cuda_check(
-		cudaMalloc(&d_vel_x, sizeof(float) * N),
-		"cudaMalloc(d_vel_x) failed");
-
-	cuda_check(
-		cudaMalloc(&d_vel_y, sizeof(float) * N),
-		"cudaMalloc(d_vel_y) failed");
-
-	cuda_check(
-		cudaMalloc(&d_vel_z, sizeof(float) * N),
-		"cudaMalloc(d_vel_z) failed");
-
-	cuda_check(
-		cudaMalloc(&d_type, sizeof(uint8_t) * N),
-		"cudaMalloc(d_type) failed");
-
-	cuda_check(
-		cudaMemcpy(d_pos_x,
-			entities.get_x_positions(),
-			sizeof(float) * N,
-			cudaMemcpyHostToDevice),
-		"cudaMemcpy(pos_x H->D) failed"
-	);
-
-	cuda_check(
-		cudaMemcpy(d_pos_y,
-			entities.get_y_positions(),
-			sizeof(float) * N,
-			cudaMemcpyHostToDevice),
-		"cudaMemcpy(pos_y H->D) failed"
-	);
-
-	cuda_check(
-		cudaMemcpy(d_pos_z,
-			entities.get_z_positions(),
-			sizeof(float) * N,
-			cudaMemcpyHostToDevice),
-		"cudaMemcpy(pos_z H->D) failed"
-	);
-
-	cuda_check(
-		cudaMemcpy(d_vel_x,
-			entities.get_x_velocities(),
-			sizeof(float) * N,
-			cudaMemcpyHostToDevice),
-		"cudaMemcpy(vel_x H->D) failed"
-	);
-
-	cuda_check(
-		cudaMemcpy(d_vel_y,
-			entities.get_y_velocities(),
-			sizeof(float) * N,
-			cudaMemcpyHostToDevice),
-		"cudaMemcpy(vel_y H->D) failed"
-	);
-
-	cuda_check(
-		cudaMemcpy(d_vel_z,
-			entities.get_z_velocities(),
-			sizeof(float) * N,
-			cudaMemcpyHostToDevice),
-		"cudaMemcpy(vel_z H->D) failed"
-	);
-
-	cuda_check(
-		cudaMemcpy(d_type,
-			entities.get_entity_types(),
-			sizeof(uint8_t) * N,
-			cudaMemcpyHostToDevice),
-		"cudaMemcpy(type H->D) failed"
-	);
-
 	constexpr int threads = 256;
-	constexpr int blocks = (N + threads - 1) / threads;
+	constexpr int blocks = (DeviceManager::N + threads - 1) / threads;
 
 	switch (Constants::ATTRACTION_KERNEL)
 	{
-		case AttractionKernel::Naive:
-			naive_attraction_kernel<<<blocks, threads>>>(
-				d_pos_x, d_pos_y, d_pos_z,
-				d_vel_x, d_vel_y, d_vel_z,
-				d_type,
-				N,
-				time_delta);
-			break;
-		default:
-			throw std::runtime_error("Unknown attraction kernel");
+	case AttractionKernel::Naive:
+		naive_attraction_kernel << <blocks, threads >> > (
+			device_manager.d_pos_x,
+			device_manager.d_pos_y,
+			device_manager.d_pos_z,
+			device_manager.d_vel_x,
+			device_manager.d_vel_y,
+			device_manager.d_vel_z,
+			device_manager.d_types,
+			device_manager.N,
+			time_delta);
+		break;
+	default:
+		throw std::runtime_error("Unknown attraction kernel");
 	}
 
 	cuda_check(cudaGetLastError(), "Kernel launch failed");
 	cuda_check(cudaDeviceSynchronize(), "Kernel execution failed");
 
-	cuda_check(
-		cudaMemcpy(entities.get_x_velocities(),
-			d_vel_x, sizeof(float) * N,
-			cudaMemcpyDeviceToHost),
-		"cudaMemcpy(vel_x D->H) failed"
-	);
-
-	cuda_check(
-		cudaMemcpy(entities.get_y_velocities(),
-			d_vel_y, sizeof(float) * N,
-			cudaMemcpyDeviceToHost),
-		"cudaMemcpy(vel_y D->H) failed"
-	);
-
-	cuda_check(
-		cudaMemcpy(entities.get_z_velocities(),
-			d_vel_z, sizeof(float) * N,
-			cudaMemcpyDeviceToHost),
-		"cudaMemcpy(vel_z D->H) failed"
-	);
-
-
-	cuda_check(cudaFree(d_pos_x), "cudaFree(d_pos_x) failed");
-	cuda_check(cudaFree(d_pos_y), "cudaFree(d_pos_y) failed");
-	cuda_check(cudaFree(d_pos_z), "cudaFree(d_pos_z) failed");
-
-	cuda_check(cudaFree(d_vel_x), "cudaFree(d_vel_x) failed");
-	cuda_check(cudaFree(d_vel_y), "cudaFree(d_vel_y) failed");
-	cuda_check(cudaFree(d_vel_z), "cudaFree(d_vel_z) failed");
-
-	cuda_check(cudaFree(d_type), "cudaFree(d_type) failed");
+	device_manager.get_velocities(entities);
 }

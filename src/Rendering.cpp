@@ -84,7 +84,11 @@ void render_entities_3d(const Entities& entities)
 		const float z = entities.z_positions[i];
 
 		if (out_of_bounds(x, y, z))
+		{
+			TraceLog(LOG_WARNING,
+				"Entity %u is out of bounds. Skipping render.", i);
 			continue;
+		}
 
 		transforms[t].push_back(get_translation_matrix(x, y, z));
 	}
