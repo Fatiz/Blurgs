@@ -157,6 +157,11 @@ namespace rl
 		return Vector3Zero();
 	}
 
+	inline bool is_key_down(int key)
+	{
+		return IsKeyDown(key);
+	}
+
 } // End of rl namespace
 
 #endif // RAYLIB_ADAPTER_H

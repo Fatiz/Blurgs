@@ -19,7 +19,7 @@ int main(void)
 	Parameters parameters;
 	SystemProperties properties;
 	DeviceManager device_manager;
-	Camera camera = create_camera();
+	SceneCamera camera;
 
 	initialize_entities(entities);
 	device_manager.update_types(entities);
@@ -41,6 +41,8 @@ int main(void)
 
 		if (Constants::ENABLE_3D)
 		{
+			camera.apply_user_input();
+
 			CameraScope scene(camera);
 			render_wireframe();
 			render_entities_3d(entities);
