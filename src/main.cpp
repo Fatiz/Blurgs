@@ -19,7 +19,7 @@ int main(void)
 	Parameters parameters;
 	SystemProperties properties;
 	DeviceManager device_manager;
-	Camera camera = create_camera();
+	SceneCamera camera;
 
 	initialize_entities(entities);
 	device_manager.update_types(entities);

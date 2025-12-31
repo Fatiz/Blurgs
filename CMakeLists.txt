@@ -14,7 +14,6 @@ option(ENABLE_CUDA "Build with CUDA acceleration if available" ON)
 set(BLURGS_COMMON_SOURCES
   src/main.cpp
 
-  src/Camera.cpp
   src/DeviceDump.cpp
   src/Rendering.cpp
   src/Temperature.cpp

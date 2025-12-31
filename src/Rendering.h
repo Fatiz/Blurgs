@@ -1,6 +1,7 @@
 #ifndef RENDERING_H
 #define RENDERING_H
 
+#include "Camera.h"
 #include "Entities.h"
 #include "Hud.h"
 #include "RaylibAdapter.h"
@@ -41,9 +42,9 @@ namespace Constants
 class CameraScope
 {
 public:
-	CameraScope(const Camera& camera)
+	CameraScope(const SceneCamera& scene_camera)
 	{
-		rl::start_3D_scene(camera);
+		rl::start_3D_scene(scene_camera.camera);
 	}
 	~CameraScope()
 	{
