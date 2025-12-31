@@ -4,6 +4,9 @@
 #include <cmath>
 #include <vector>
 
+#define RLIGHTS_IMPLEMENTATION
+#include "external/rlights.h"
+
 #include "World.h"
 
 using namespace rl;
@@ -29,14 +32,26 @@ static void initialize_sphere_meshes()
 	}
 
 	Shader shader = load_shader(
-		"resources/shaders/instancing_unlit.vs",
-		"resources/shaders/instancing_unlit.fs");
+		"resources/shaders/instancing_lit.vs",
+		"resources/shaders/lighting.fs");
 
 	shader.locs[SHADER_LOC_MATRIX_MVP] =
 		get_shader_location(shader, "mvp");
 
 	shader.locs[SHADER_LOC_VECTOR_VIEW] =
 		get_shader_location(shader, "viewPos");
+
+	int ambient_loc = get_shader_location(shader, "ambient");
+
+	constexpr float ambient_color[4] = {0.2f, 0.2f, 0.2f, 1.0f};
+	SetShaderValue(shader, ambient_loc, ambient_color, SHADER_UNIFORM_VEC4);
+
+	constexpr Vector3 light_position = {
+		Constants::WORLD_WIDTH / 2.0f,
+		1.25f * Constants::WORLD_HEIGHT,
+		Constants::WORLD_DEPTH / 2.0f
+	};
+	CreateLight(LIGHT_DIRECTIONAL, light_position, vec3_zero(), WHITE, shader);
 
 	for (int t = 0; t < NUM_ENTITY_TYPES; ++t)
 	{

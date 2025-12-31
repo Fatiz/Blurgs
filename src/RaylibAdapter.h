@@ -152,6 +152,11 @@ namespace rl
 		return Vector3Scale(v, scale);
 	}
 
+	inline Vector3 vec3_zero()
+	{
+		return Vector3Zero();
+	}
+
 } // End of rl namespace
 
 #endif // RAYLIB_ADAPTER_H
