@@ -26,7 +26,7 @@ private:
 	{
 	//                      Blurg     Zurg   Unit Attractor   Grey Hole
 	/* Blurg          */  { 1e3f,     0.f,   -100.f,          1e6f            },
-	/* Zurg           */  { 1e5f,     1e-3f, 1e5f,            1e6f            },
+	/* Zurg           */  { 1e3f,     1e-1f, 1e5f,            1e6f            },
 	/* Unit Attractor */  { 1000.f,   0.f,   1e5f,            0.f             },
 	/* Grey Hole      */  { 0.f,      0.f,   0.f,             0.f             },
 	};

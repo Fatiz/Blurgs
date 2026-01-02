@@ -7,7 +7,7 @@
 
 namespace Constants
 {
-	static constexpr unsigned NUM_ENTITIES = 1000;
+	static constexpr unsigned NUM_ENTITIES = 7500;
 	static constexpr float ENTITY_DISTRIBUTION[NUM_ENTITY_TYPES] =
 	{ 0.5f, 0.5f, 0.0f, 0.0f };
 
@@ -31,7 +31,7 @@ namespace Constants
 	static constexpr float CENTER_Y = WORLD_HEIGHT / 2.0f;
 	static constexpr float CENTER_Z = WORLD_DEPTH / 2.0f;
 
-	static constexpr float UNIT_RADIUS = 6.0f;
+	static constexpr float UNIT_RADIUS = 4.0f;
 
 } // End of Constants namespace
 
