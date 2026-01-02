@@ -21,10 +21,7 @@ int main(void)
 	DeviceManager device_manager;
 	SceneCamera camera;
 
-	initialize_entities(entities);
-	device_manager.update_types(entities);
-	device_manager.update_positions(entities);
-	device_manager.update_velocities(entities);
+	initialize_entities(entities, device_manager);
 
 	WindowScope window("Blurgs");
 	while ( ! window_should_close())

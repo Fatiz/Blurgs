@@ -18,7 +18,7 @@ namespace Constants
 
 } // End of Constants namespace
 
-void initialize_entities(Entities& entities)
+void initialize_entities(Entities& entities, DeviceManager& device_manager)
 {
 	/// @warning Only Random mode is currently supported.
 	static_assert(
@@ -90,6 +90,9 @@ void initialize_entities(Entities& entities)
 
 		entities.z_velocities[i] = 0.0f;
 	}
+	device_manager.update_types(entities);
+	device_manager.update_positions(entities);
+	device_manager.update_velocities(entities);
 }
 
 #endif // INITIALIZATION_H
