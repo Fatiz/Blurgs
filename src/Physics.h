@@ -51,9 +51,8 @@ namespace Constants
 	constexpr int NUM_CELLS_Y =
 		(WORLD_HEIGHT_GS + CELL_SIZE_GS - 1) / CELL_SIZE_GS;
 
-	constexpr int NUM_CELLS_Z = (Constants::ENABLE_3D)
-		? (WORLD_DEPTH_GS + CELL_SIZE_GS - 1) / CELL_SIZE_GS
-		: 1;
+	constexpr int NUM_CELLS_Z =
+		(WORLD_DEPTH_GS + CELL_SIZE_GS - 1) / CELL_SIZE_GS;
 
 	constexpr int CELL_COUNT = NUM_CELLS_X * NUM_CELLS_Y * NUM_CELLS_Z;
 

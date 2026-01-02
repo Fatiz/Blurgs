@@ -50,7 +50,7 @@ void resolve_attraction(
 	const Parameters& params,
 	float time_delta)
 {
-	static_assert(Constants::ENABLE_3D == false,
+	static_assert(false,
 		"3D attraction is not supported in the CPU implementation.");
 
 	const Entity* entity_types = entities.entity_types.get();

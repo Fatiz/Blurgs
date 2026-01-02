@@ -76,10 +76,10 @@ bool out_of_bounds(float x, float y, float z)
 		x > Constants::WORLD_WIDTH ||
 		y < 0.f ||
 		y > Constants::WORLD_HEIGHT ||
-		(Constants::ENABLE_3D && (z < 0.f || z > Constants::WORLD_DEPTH)));
+		(z < 0.f || z > Constants::WORLD_DEPTH));
 }
 
-void render_entities_3d(const Entities& entities)
+void render_entities(const Entities& entities)
 {
 	initialize_sphere_meshes();
 
@@ -134,27 +134,6 @@ void render_wireframe()
 			Constants::WORLD_DEPTH
 		},
 		fade(Constants::WIRE_COLOR, Constants::WIRE_FADE));
-}
-
-void render_entities_2d(const Entities& entities)
-{
-	for (size_t i = 0; i < Constants::NUM_ENTITIES; ++i)
-	{
-		const uint8_t entity_index = idx(entities.entity_types[i]);
-
-		draw_circle({ entities.x_positions[i], entities.y_positions[i] },
-			Constants::RADIUS[entity_index],
-			Constants::COLOR[entity_index]);
-
-		const float aura_radius = Constants::AURA_RADIUS[entity_index];
-		if (aura_radius != 0.f)
-		{
-			draw_circle({ entities.x_positions[i], entities.y_positions[i] },
-			aura_radius,
-			fade(Constants::COLOR[entity_index],
-				Constants::AURA_FADE[entity_index]));
-		}
-	}
 }
 
 void render_hud(const Hud& hud)

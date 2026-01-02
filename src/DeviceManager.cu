@@ -30,16 +30,13 @@ void DeviceManager::allocate_device_memory()
 		cudaMalloc(&d_vel_y, sizeof(float) * DeviceManager::N),
 		"cudaMalloc(d_vel_y) failed");
 
-	if(Constants::ENABLE_3D)
-	{
-		cuda_check(
-			cudaMalloc(&d_pos_z, sizeof(float) * DeviceManager::N),
-			"cudaMalloc(d_pos_z) failed");
+	cuda_check(
+		cudaMalloc(&d_pos_z, sizeof(float) * DeviceManager::N),
+		"cudaMalloc(d_pos_z) failed");
 
-		cuda_check(
-			cudaMalloc(&d_vel_z, sizeof(float) * DeviceManager::N),
-			"cudaMalloc(d_vel_z) failed");
-	}
+	cuda_check(
+		cudaMalloc(&d_vel_z, sizeof(float) * DeviceManager::N),
+		"cudaMalloc(d_vel_z) failed");
 
 	cuda_check(
 		cudaMalloc(&d_dpos_x, sizeof(float) * DeviceManager::N),
@@ -57,16 +54,13 @@ void DeviceManager::allocate_device_memory()
 		cudaMalloc(&d_dvel_y, sizeof(float) * DeviceManager::N),
 		"cudaMalloc(d_dvel_y) failed");
 
-	if (Constants::ENABLE_3D)
-	{
-		cuda_check(
-			cudaMalloc(&d_dpos_z, sizeof(float) * DeviceManager::N),
-			"cudaMalloc(d_dpos_z) failed");
+	cuda_check(
+		cudaMalloc(&d_dpos_z, sizeof(float) * DeviceManager::N),
+		"cudaMalloc(d_dpos_z) failed");
 
-		cuda_check(
-			cudaMalloc(&d_dvel_z, sizeof(float) * DeviceManager::N),
-			"cudaMalloc(d_dvel_z) failed");
-	}
+	cuda_check(
+		cudaMalloc(&d_dvel_z, sizeof(float) * DeviceManager::N),
+		"cudaMalloc(d_dvel_z) failed");
 
 	cuda_check(cudaMalloc(&d_keys, sizeof(int) * DeviceManager::N),
 		"cudaMalloc(d_keys) failed");
@@ -95,13 +89,10 @@ void DeviceManager::free_device_memory()
 	cuda_check(cudaFree(d_dvel_x), "cudaFree(d_dvel_x) failed");
 	cuda_check(cudaFree(d_dvel_y), "cudaFree(d_dvel_y) failed");
 
-	if (Constants::ENABLE_3D)
-	{
-		cuda_check(cudaFree(d_pos_z), "cudaFree(d_pos_z) failed");
-		cuda_check(cudaFree(d_vel_z), "cudaFree(d_vel_z) failed");
-		cuda_check(cudaFree(d_dpos_z), "cudaFree(d_dpos_z) failed");
-		cuda_check(cudaFree(d_dvel_z), "cudaFree(d_dvel_z) failed");
-	}
+	cuda_check(cudaFree(d_pos_z), "cudaFree(d_pos_z) failed");
+	cuda_check(cudaFree(d_vel_z), "cudaFree(d_vel_z) failed");
+	cuda_check(cudaFree(d_dpos_z), "cudaFree(d_dpos_z) failed");
+	cuda_check(cudaFree(d_dvel_z), "cudaFree(d_dvel_z) failed");
 
 	cuda_check(cudaFree(d_keys), "cudaFree(d_keys) failed");
 	cuda_check(cudaFree(d_indices), "cudaFree(d_indices) failed");
@@ -139,17 +130,15 @@ void DeviceManager::zero_deltas()
 		cudaMemset(d_dvel_y, 0, sizeof(float) * N),
 		"cudaMemset(d_dvel_y) failed"
 	);
-	if (Constants::ENABLE_3D)
-	{
-		cuda_check(
-			cudaMemset(d_dpos_z, 0, sizeof(float) * N),
-			"cudaMemset(d_dpos_z) failed"
-		);
-		cuda_check(
-			cudaMemset(d_dvel_z, 0, sizeof(float) * N),
-			"cudaMemset(d_dvel_z) failed"
-		);
-	}
+
+	cuda_check(
+		cudaMemset(d_dpos_z, 0, sizeof(float) * N),
+		"cudaMemset(d_dpos_z) failed"
+	);
+	cuda_check(
+		cudaMemset(d_dvel_z, 0, sizeof(float) * N),
+		"cudaMemset(d_dvel_z) failed"
+	);
 }
 
 void DeviceManager::update_types(const Entities& entities)
@@ -181,16 +170,13 @@ void DeviceManager::update_positions(const Entities& entities)
 		"cudaMemcpy(pos_y H->D) failed"
 	);
 
-	if (Constants::ENABLE_3D)
-	{
-		cuda_check(
-			cudaMemcpy(d_pos_z,
-				entities.get_z_positions(),
-				sizeof(float) * N,
-				cudaMemcpyHostToDevice),
-			"cudaMemcpy(pos_z H->D) failed"
-		);
-	}
+	cuda_check(
+		cudaMemcpy(d_pos_z,
+			entities.get_z_positions(),
+			sizeof(float) * N,
+			cudaMemcpyHostToDevice),
+		"cudaMemcpy(pos_z H->D) failed"
+	);
 }
 
 void DeviceManager::update_velocities(const Entities& entities)
@@ -211,16 +197,13 @@ void DeviceManager::update_velocities(const Entities& entities)
 		"cudaMemcpy(vel_y H->D) failed"
 	);
 
-	if (Constants::ENABLE_3D)
-	{
-		cuda_check(
-			cudaMemcpy(d_vel_z,
-				entities.get_z_velocities(),
-				sizeof(float) * N,
-				cudaMemcpyHostToDevice),
-			"cudaMemcpy(vel_z H->D) failed"
-		);
-	}
+	cuda_check(
+		cudaMemcpy(d_vel_z,
+			entities.get_z_velocities(),
+			sizeof(float) * N,
+			cudaMemcpyHostToDevice),
+		"cudaMemcpy(vel_z H->D) failed"
+	);
 }
 
 void DeviceManager::get_positions(Entities& entities) const
@@ -250,15 +233,12 @@ void DeviceManager::get_positions(
 		"cudaMemcpy(pos_y D->H) failed"
 	);
 
-	if (Constants::ENABLE_3D)
-	{
-		cuda_check(
-			cudaMemcpy(pos_z,
-				d_pos_z, sizeof(float) * N,
-				cudaMemcpyDeviceToHost),
-			"cudaMemcpy(pos_z D->H) failed"
-		);
-	}
+	cuda_check(
+		cudaMemcpy(pos_z,
+			d_pos_z, sizeof(float) * N,
+			cudaMemcpyDeviceToHost),
+		"cudaMemcpy(pos_z D->H) failed"
+	);
 }
 
 void DeviceManager::get_velocities(Entities& entities) const
@@ -288,13 +268,10 @@ void DeviceManager::get_velocities(
 		"cudaMemcpy(vel_y D->H) failed"
 	);
 
-	if (Constants::ENABLE_3D)
-	{
-		cuda_check(
-			cudaMemcpy(vel_z,
-				d_vel_z, sizeof(float) * N,
-				cudaMemcpyDeviceToHost),
-			"cudaMemcpy(vel_z D->H) failed"
-		);
-	}
+	cuda_check(
+		cudaMemcpy(vel_z,
+			d_vel_z, sizeof(float) * N,
+			cudaMemcpyDeviceToHost),
+		"cudaMemcpy(vel_z D->H) failed"
+	);
 }

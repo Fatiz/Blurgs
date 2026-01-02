@@ -6,6 +6,7 @@
 #include "Hud.h"
 #include "RaylibAdapter.h"
 #include "Types.h"
+#include "World.h"
 
 namespace Constants
 {
@@ -36,6 +37,8 @@ namespace Constants
 		2 * SPHERE_RINGS[2],
 		2 * SPHERE_RINGS[3]
 	};
+
+	static constexpr Vector3 CENTRE = { CENTER_X, CENTER_Y, CENTER_Z };
 
 } // End of Constants namespace
 
@@ -81,9 +84,7 @@ public:
 
 void render_wireframe();
 
-void render_entities_2d(const Entities& entities);
-
-void render_entities_3d(const Entities& entities);
+void render_entities(const Entities& entities);
 
 void render_hud(const Hud& hud);
 

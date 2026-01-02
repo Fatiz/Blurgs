@@ -147,7 +147,7 @@ private:
 
 	static constexpr float ZOOM_FACTOR = 1.1f;
 	static constexpr float ANGLE_DELTA = PI / 60.0f;
-	static constexpr float MAX_DISTANCE = 4.0f * Constants::BOX_DIM_3D;
+	static constexpr float MAX_DISTANCE = 4.0f * Constants::BOX_DIM;
 };
 
 #endif // CAMERA_H

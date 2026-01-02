@@ -35,7 +35,6 @@ void DeviceManager::dump_buffers() const
 
 	meta << "DeviceManager buffer dump\n";
 	meta << "N: " << DeviceManager::N << "\n";
-	meta << "ENABLE_3D: " << (Constants::ENABLE_3D ? "true" : "false") << "\n";
 	meta << "CELL_COUNT: " << Constants::CELL_COUNT << "\n";
 	meta << "format:\n";
 	meta << "  meta: dump.meta.txt\n";
@@ -47,31 +46,19 @@ void DeviceManager::dump_buffers() const
 
 	dump_array<float>(out_dir, meta, "pos_x", d_pos_x, N, opt);
 	dump_array<float>(out_dir, meta, "pos_y", d_pos_y, N, opt);
-	if (Constants::ENABLE_3D)
-	{
-		dump_array<float>(out_dir, meta, "pos_z", d_pos_z, N, opt);
-	}
+	dump_array<float>(out_dir, meta, "pos_z", d_pos_z, N, opt);
 
 	dump_array<float>(out_dir, meta, "vel_x", d_vel_x, N, opt);
 	dump_array<float>(out_dir, meta, "vel_y", d_vel_y, N, opt);
-	if (Constants::ENABLE_3D)
-	{
-		dump_array<float>(out_dir, meta, "vel_z", d_vel_z, N, opt);
-	}
+	dump_array<float>(out_dir, meta, "vel_z", d_vel_z, N, opt);
 
 	dump_array<float>(out_dir, meta, "dpos_x", d_dpos_x, N, opt);
 	dump_array<float>(out_dir, meta, "dpos_y", d_dpos_y, N, opt);
-	if (Constants::ENABLE_3D)
-	{
-		dump_array<float>(out_dir, meta, "dpos_z", d_dpos_z, N, opt);
-	}
+	dump_array<float>(out_dir, meta, "dpos_z", d_dpos_z, N, opt);
 
 	dump_array<float>(out_dir, meta, "dvel_x", d_dvel_x, N, opt);
 	dump_array<float>(out_dir, meta, "dvel_y", d_dvel_y, N, opt);
-	if (Constants::ENABLE_3D)
-	{
-		dump_array<float>(out_dir, meta, "dvel_z", d_dvel_z, N, opt);
-	}
+	dump_array<float>(out_dir, meta, "dvel_z", d_dvel_z, N, opt);
 
 	dump_array<int>(out_dir, meta, "keys", d_keys, N, opt);
 	dump_array<int>(out_dir, meta, "indices", d_indices, N, opt);

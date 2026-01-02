@@ -60,14 +60,11 @@ void initialize_physics_constants()
 	cuda_check(cudaMemcpyToSymbol(c_y_max, &y_max, sizeof(float)),
 		"cudaMemcpyToSymbol c_y_max failed.");
 
-	if (Constants::ENABLE_3D)
-	{
-		cuda_check(cudaMemcpyToSymbol(c_z_min, &z_min, sizeof(float)),
-			"cudaMemcpyToSymbol c_z_min failed.");
+	cuda_check(cudaMemcpyToSymbol(c_z_min, &z_min, sizeof(float)),
+		"cudaMemcpyToSymbol c_z_min failed.");
 
-		cuda_check(cudaMemcpyToSymbol(c_z_max, &z_max, sizeof(float)),
-			"cudaMemcpyToSymbol c_z_max failed.");
-	}
+	cuda_check(cudaMemcpyToSymbol(c_z_max, &z_max, sizeof(float)),
+		"cudaMemcpyToSymbol c_z_max failed.");
 
 	float friction_factor = 1.0f - Constants::WALL_FRICTION;
 	cuda_check(
@@ -245,6 +242,7 @@ SystemProperties advance_entities(
 
 	resolve_attraction(device_manager, entities, params, delta_time);
 	update_positions(device_manager, delta_time);
+
 	resolve_collisions(device_manager);
 
 	device_manager.get_positions(entities);

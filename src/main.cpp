@@ -36,17 +36,11 @@ int main(void)
 
 		hud.update(properties);
 
-		if (Constants::ENABLE_3D)
+		camera.apply_user_input();
 		{
-			camera.apply_user_input();
-
 			CameraScope scene(camera);
 			render_wireframe();
-			render_entities_3d(entities);
-		}
-		else
-		{
-			render_entities_2d(entities);
+			render_entities(entities);
 		}
 
 		render_hud(hud);

@@ -17,15 +17,12 @@ namespace Constants
 	static constexpr unsigned SCREEN_HEIGHT = 600;
 	static constexpr unsigned SCREEN_WIDTH =
 		static_cast<unsigned>(1.118f * SCREEN_HEIGHT);
-	static constexpr unsigned BOX_DIM_3D = 500;
+	static constexpr unsigned BOX_DIM = 500;
 
-	static constexpr bool ENABLE_3D = true;
-	static constexpr unsigned WORLD_WIDTH =
-		(ENABLE_3D ? BOX_DIM_3D : SCREEN_WIDTH);
-	static constexpr unsigned WORLD_HEIGHT =
-		(ENABLE_3D ? BOX_DIM_3D : SCREEN_HEIGHT);
-	static constexpr unsigned WORLD_DEPTH =
-		(ENABLE_3D ? BOX_DIM_3D : 0u);
+	static_assert(BOX_DIM < SCREEN_HEIGHT&& BOX_DIM < SCREEN_WIDTH);
+	static constexpr unsigned WORLD_WIDTH = BOX_DIM;
+	static constexpr unsigned WORLD_HEIGHT = BOX_DIM;
+	static constexpr unsigned WORLD_DEPTH = BOX_DIM;
 
 	static constexpr float CENTER_X = WORLD_WIDTH / 2.0f;
 	static constexpr float CENTER_Y = WORLD_HEIGHT / 2.0f;
