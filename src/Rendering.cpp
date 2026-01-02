@@ -47,11 +47,12 @@ static void initialize_sphere_meshes()
 	SetShaderValue(shader, ambient_loc, ambient_color, SHADER_UNIFORM_VEC4);
 
 	constexpr Vector3 light_position = {
-		Constants::WORLD_WIDTH / 2.0f,
-		1.25f * Constants::WORLD_HEIGHT,
-		Constants::WORLD_DEPTH / 2.0f
+		Constants::WORLD_WIDTH,
+		Constants::WORLD_HEIGHT,
+		Constants::WORLD_DEPTH
 	};
-	CreateLight(LIGHT_DIRECTIONAL, light_position, vec3_zero(), WHITE, shader);
+	CreateLight(
+		LIGHT_DIRECTIONAL, light_position, vec3_zero(), WHITE, shader);
 
 	for (int t = 0; t < NUM_ENTITY_TYPES; ++t)
 	{
