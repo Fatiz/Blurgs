@@ -2,7 +2,7 @@
 #define RAYLIB_ADAPTER_H
 
 #include "raylib.h"
-#include "Raymath.h"
+#include "raymath.h"
 
 // The TextFormat function has a variadic argument list we can't easily forward.
 #define format_text TextFormat
