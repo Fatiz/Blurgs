@@ -115,6 +115,8 @@ if (ENABLE_CUDA)
       target_link_libraries(Blurgs PRIVATE CUDA::cudart)
       target_include_directories(Blurgs PRIVATE ${CUDAToolkit_INCLUDE_DIRS})
     endif()
+  else()
+    message(FATAL_ERROR "CUDA Compiler not found... but you want to build with CUDA... interesting...")
   endif()
 endif()
 
