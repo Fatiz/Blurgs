@@ -1,5 +1,6 @@
 #ifndef CELL_SORT_H
 #define CELL_SORT_H
+#include <cstdint>
 
 __global__ void compute_cell_keys(
 	const uint8_t* __restrict__ type_id,

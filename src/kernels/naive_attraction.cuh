@@ -1,5 +1,6 @@
 #ifndef NAIVE_ATTRACTION_H
 #define NAIVE_ATTRACTION_H
+#include <cstdint>
 
 __global__
 void naive_attraction_kernel(
